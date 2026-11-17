@@ -1,0 +1,67 @@
+@{
+    ViewData["Title"] = "Liên hệ & Hỗ trợ";
+}
+
+<div class="container-xl py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <h1 class="fw-bold mb-2">Liên hệ &amp; Hỗ trợ</h1>
+            <p class="text-muted mb-5">Chúng tôi luôn sẵn sàng lắng nghe và hỗ trợ bạn nhanh nhất có thể.</p>
+
+            <div class="row gy-4 mb-5">
+                <div class="col-md-4 text-center">
+                    <div class="mb-2" style="font-size:2rem; color:var(--brand-primary);">
+                        <i class="bi bi-telephone-fill"></i>
+                    </div>
+                    <h2 class="h6 fw-bold">Hotline</h2>
+                    <p class="text-muted small">1900 8888<br><span class="text-muted" style="font-size:.75rem;">Thứ 2 – Thứ 6, 8:00–17:30</span></p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="mb-2" style="font-size:2rem; color:var(--brand-primary);">
+                        <i class="bi bi-envelope-fill"></i>
+                    </div>
+                    <h2 class="h6 fw-bold">Email hỗ trợ</h2>
+                    <p class="text-muted small">
+                        <a href="mailto:support@timviecLam.vn" class="text-decoration-none">support@timviecLam.vn</a>
+                    </p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="mb-2" style="font-size:2rem; color:var(--brand-primary);">
+                        <i class="bi bi-geo-alt-fill"></i>
+                    </div>
+                    <h2 class="h6 fw-bold">Địa chỉ</h2>
+                    <p class="text-muted small">Toàn quốc, Việt Nam</p>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-4">Gửi câu hỏi cho chúng tôi</h2>
+                    <form>
+                        <div class="mb-3">
+                            <label for="contactName" class="form-label fw-semibold">Họ và tên</label>
+                            <input type="text" id="contactName" class="form-control" placeholder="Nguyễn Văn A">
+                        </div>
+                        <div class="mb-3">
+                            <label for="contactEmail" class="form-label fw-semibold">Email</label>
+                            <input type="email" id="contactEmail" class="form-control" placeholder="email@domain.com">
+                        </div>
+                        <div class="mb-3">
+                            <label for="contactMessage" class="form-label fw-semibold">Nội dung</label>
+                            <textarea id="contactMessage" class="form-control" rows="4" placeholder="Nội dung câu hỏi hoặc phản hồi..."></textarea>
+                        </div>
+                        <button type="button" class="btn btn-danger px-4" disabled>
+                            <i class="bi bi-send me-1"></i>Gửi (Sắp ra mắt)
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <a href="/" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i>Quay lại trang chủ
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

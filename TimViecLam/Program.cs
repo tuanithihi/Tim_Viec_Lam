@@ -298,6 +298,11 @@ app.MapControllerRoute(
     defaults: new { controller = "Company", action = "Index" });
 
 app.MapControllerRoute(
+    name:    "chinh_sach_bao_mat",
+    pattern: "chinh-sach-bao-mat",
+    defaults: new { controller = "Home", action = "Privacy" });
+
+app.MapControllerRoute(
     name:    "lien_he",
     pattern: "lien-he",
     defaults: new { controller = "Home", action = "Contact" });

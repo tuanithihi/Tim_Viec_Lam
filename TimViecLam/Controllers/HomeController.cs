@@ -24,6 +24,22 @@ public class HomeController : Controller
         return View();
     }
 
+    /// <summary>Trang liên hệ & hỗ trợ.</summary>
+    [HttpGet]
+    public IActionResult Contact()
+    {
+        ViewData["Title"] = "Liên hệ & Hỗ trợ";
+        return View();
+    }
+
+    /// <summary>Trang chính sách bảo mật.</summary>
+    [HttpGet]
+    public IActionResult Privacy()
+    {
+        ViewData["Title"] = "Chính sách bảo mật";
+        return View();
+    }
+
     /// <summary>Trang lỗi 500 - không lộ stack trace.</summary>
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
