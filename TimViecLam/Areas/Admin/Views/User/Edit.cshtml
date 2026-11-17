@@ -44,11 +44,23 @@
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label asp-for="Role" class="form-label fw-semibold"></label>
-                            <select asp-for="Role" class="form-select">
-                                <option value="Candidate">Ứng viên (Candidate)</option>
-                                <option value="Employer">Nhà tuyển dụng (Employer)</option>
-                                <option value="SuperAdmin">Super Admin</option>
-                            </select>
+                            @if (Model.Role == "Employer")
+                            {
+                                <!-- NTD: hiển thị read-only, không cho đổi sang role khác từ đây -->
+                                <input type="hidden" asp-for="Role">
+                                <input type="text" class="form-control" value="Nhà tuyển dụng (Employer)" disabled>
+                                <div class="form-text">
+                                    <i class="bi bi-lock me-1 text-muted"></i>
+                                    Vai trò Nhà tuyển dụng do quy trình đăng ký & duyệt tài khoản cấp. Quản lý tại mục <a href="/Admin/Company">Công ty & Nhà tuyển dụng</a>.
+                                </div>
+                            }
+                            else
+                            {
+                                <select asp-for="Role" class="form-select">
+                                    <option value="Candidate">Ứng viên (Candidate)</option>
+                                    <option value="SuperAdmin">Super Admin</option>
+                                </select>
+                            }
                         </div>
                         <div class="col-md-6 d-flex align-items-end">
                             <div class="form-check form-switch">

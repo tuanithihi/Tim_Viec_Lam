@@ -107,11 +107,26 @@ public class UserController : Controller
     [HttpGet("Create")]
     public IActionResult Create() => View(new UserCreateViewModel());
 
-    /// <summary>Xử lý tạo tài khoản mới.</summary>
+    /// <summary>Xử lý tạo tài khoản mới. Chỉ cho phép tạo Candidate hoặc SuperAdmin.</summary>
     [HttpPost("Create")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(UserCreateViewModel vm)
     {
+        // Chặn server-side: không cho tạo tài khoản Employer thủ công
+        if (vm.Role == "Employer")
+        {
+            ModelState.AddModelError("Role",
+                "Không thể tạo tài khoản Nhà tuyển dụng thủ công. Nhà tuyển dụng phải tự đăng ký và chờ SuperAdmin phê duyệt.");
+            return View(vm);
+        }
+
+        // Chỉ cho phép 2 vai trò hợp lệ
+        if (vm.Role != "Candidate" && vm.Role != "SuperAdmin")
+        {
+            ModelState.AddModelError("Role", "Vai trò không hợp lệ.");
+            return View(vm);
+        }
+
         if (!ModelState.IsValid) return View(vm);
 
         bool exists = await _context.Users
@@ -165,12 +180,21 @@ public class UserController : Controller
         return View(vm);
     }
 
-    /// <summary>Xử lý cập nhật tài khoản.</summary>
+    /// <summary>Xử lý cập nhật tài khoản. Không cho phép chuyển sang vai trò Employer thủ công.</summary>
     [HttpPost("Edit/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, UserEditViewModel vm)
     {
         if (id != vm.UserId) return BadRequest();
+
+        // Không cho phép đổi thành Employer qua form chỉnh sửa
+        if (vm.Role == "Employer")
+        {
+            ModelState.AddModelError("Role",
+                "Không thể gán vai trò Nhà tuyển dụng qua form này. Vai trò này do quy trình đăng ký & duyệt tài khoản cấp.");
+            return View(vm);
+        }
+
         if (!ModelState.IsValid) return View(vm);
 
         var user = await _context.Users.FindAsync(id);

@@ -46,9 +46,12 @@
                         <label asp-for="Role" class="form-label fw-semibold"></label>
                         <select asp-for="Role" class="form-select">
                             <option value="Candidate">Ứng viên (Candidate)</option>
-                            <option value="Employer">Nhà tuyển dụng (Employer)</option>
                             <option value="SuperAdmin">Super Admin</option>
                         </select>
+                        <div class="form-text">
+                            <i class="bi bi-info-circle me-1 text-warning"></i>
+                            Vai trò <strong>Nhà tuyển dụng</strong> không thể tạo thủ công — họ phải tự đăng ký và chờ SuperAdmin phê duyệt.
+                        </div>
                         <span asp-validation-for="Role" class="text-danger small"></span>
                     </div>
                     <hr class="my-3">
