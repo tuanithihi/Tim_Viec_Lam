@@ -1,0 +1,217 @@
+@model List<TimViecLam.Models.tblUser>
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+    int page = ViewBag.Page ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    int totalCount = ViewBag.TotalCount ?? 0;
+    string? search = ViewBag.Search;
+    string? roleFilter = ViewBag.Role;
+    string? statusFilter = ViewBag.Status;
+
+    string RoleBadge(string role) => role switch
+    {
+        "SuperAdmin" => "danger",
+        "Employer"   => "primary",
+        _            => "secondary"
+    };
+    string RoleLabel(string role) => role switch
+    {
+        "SuperAdmin" => "Super Admin",
+        "Employer"   => "Nhà tuyển dụng",
+        _            => "Ứng viên"
+    };
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Quản lý người dùng</h4>
+        <p class="text-muted mb-0 small">Tổng: <strong>@totalCount</strong> tài khoản</p>
+    </div>
+    <a href="/Admin/User/Create" class="btn btn-danger">
+        <i class="bi bi-person-plus-fill me-1"></i>Thêm tài khoản
+    </a>
+</div>
+
+<!-- Bộ lọc tìm kiếm -->
+<form method="get" action="/Admin/User" class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Tìm kiếm</label>
+                <input type="text" name="search" class="form-control" placeholder="Tên, email, số điện thoại..."
+                       value="@search">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Vai trò</label>
+                <select name="role" class="form-select">
+                    <option value="">-- Tất cả vai trò --</option>
+                    <option value="Candidate" selected="@(roleFilter == "Candidate" ? "selected" : null)">Ứng viên (Candidate)</option>
+                    <option value="Employer" selected="@(roleFilter == "Employer" ? "selected" : null)">Nhà tuyển dụng (Employer)</option>
+                    <option value="SuperAdmin" selected="@(roleFilter == "SuperAdmin" ? "selected" : null)">Super Admin</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Trạng thái</label>
+                <select name="status" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    <option value="active" selected="@(statusFilter == "active" ? "selected" : null)">Đang hoạt động</option>
+                    <option value="inactive" selected="@(statusFilter == "inactive" ? "selected" : null)">Đã vô hiệu hóa</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-danger flex-fill">
+                    <i class="bi bi-search me-1"></i>Lọc
+                </button>
+                <a href="/Admin/User" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Bảng danh sách -->
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-people fs-1 d-block mb-2 opacity-25"></i>
+                Không tìm thấy tài khoản nào phù hợp.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">#</th>
+                            <th>Người dùng</th>
+                            <th>Email</th>
+                            <th>Vai trò</th>
+                            <th>Công ty</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày tạo</th>
+                            <th class="text-center pe-3">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td class="ps-3 text-muted small">@user.UserId</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if (!string.IsNullOrEmpty(user.Avatar))
+                                        {
+                                            <img src="@user.Avatar" alt="@user.FullName" class="rounded-circle"
+                                                 style="width:36px;height:36px;object-fit:cover;">
+                                        }
+                                        else
+                                        {
+                                            <div class="rounded-circle d-flex align-items-center justify-content-center bg-light"
+                                                 style="width:36px;height:36px;flex-shrink:0;">
+                                                <i class="bi bi-person text-muted"></i>
+                                            </div>
+                                        }
+                                        <div>
+                                            <div class="fw-semibold small">@(user.FullName ?? user.Username)</div>
+                                            <div class="text-muted" style="font-size:.75rem;">@@@@user.Username</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="small">@user.Email</td>
+                                <td>
+                                    <span class="badge bg-@RoleBadge(user.Role)">
+                                        @RoleLabel(user.Role)
+                                    </span>
+                                </td>
+                                <td class="small text-muted">
+                                    @if (user.Company != null)
+                                    {
+                                        <span>@user.Company.Name</span>
+                                    }
+                                    else if (user.Role == "Employer")
+                                    {
+                                        <span class="text-warning">Chưa có công ty</span>
+                                    }
+                                    else { <span>—</span> }
+                                </td>
+                                <td>
+                                    @if (user.IsActive)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                            <i class="bi bi-check-circle me-1"></i>Hoạt động
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                            <i class="bi bi-dash-circle me-1"></i>Vô hiệu
+                                        </span>
+                                    }
+                                </td>
+                                <td class="small text-muted">@user.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                <td class="text-center pe-3">
+                                    <div class="d-flex justify-content-center gap-1">
+                                        <a href="/Admin/User/Details/@user.UserId" class="btn btn-light btn-sm" title="Chi tiết">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="/Admin/User/Edit/@user.UserId" class="btn btn-light btn-sm" title="Sửa">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        @if (user.Role != "SuperAdmin")
+                                        {
+                                            <form method="post" action="/Admin/User/ToggleActive/@user.UserId" class="d-inline">
+                                                <input type="hidden" name="__RequestVerificationToken"
+                                                       value="@Antiforgery.GetAndStoreTokens(Context).RequestToken">
+                                                <button type="submit" class="btn btn-sm @(user.IsActive ? "btn-warning" : "btn-success")"
+                                                        title="@(user.IsActive ? "Vô hiệu hóa" : "Kích hoạt lại")"
+                                                        onclick="return confirm('@(user.IsActive ? "Vô hiệu hóa" : "Kích hoạt") tài khoản này?')">
+                                                    <i class="bi @(user.IsActive ? "bi-slash-circle" : "bi-check-circle")"></i>
+                                                </button>
+                                            </form>
+                                            <form method="post" action="/Admin/User/Delete/@user.UserId" class="d-inline">
+                                                <input type="hidden" name="__RequestVerificationToken"
+                                                       value="@Antiforgery.GetAndStoreTokens(Context).RequestToken">
+                                                <button type="submit" class="btn btn-danger btn-sm" title="Xóa"
+                                                        onclick="return confirm('Xóa vĩnh viễn tài khoản «@user.Username»?')">
+                                                    <i class="bi bi-trash3"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (totalPages > 1)
+            {
+                <div class="d-flex justify-content-center py-3">
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item @(page <= 1 ? "disabled" : "")">
+                                <a class="page-link" href="?search=@search&role=@roleFilter&status=@statusFilter&page=@(page-1)">‹</a>
+                            </li>
+                            @for (int i = Math.Max(1, page - 2); i <= Math.Min(totalPages, page + 2); i++)
+                            {
+                                <li class="page-item @(i == page ? "active" : "")">
+                                    <a class="page-link" href="?search=@search&role=@roleFilter&status=@statusFilter&page=@i">@i</a>
+                                </li>
+                            }
+                            <li class="page-item @(page >= totalPages ? "disabled" : "")">
+                                <a class="page-link" href="?search=@search&role=@roleFilter&status=@statusFilter&page=@(page+1)">›</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery

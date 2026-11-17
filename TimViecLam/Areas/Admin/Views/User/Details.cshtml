@@ -1,0 +1,181 @@
+@model TimViecLam.Models.tblUser
+@{
+    ViewData["Title"] = "Chi tiết tài khoản";
+    string RoleBadge(string r) => r switch { "SuperAdmin" => "danger", "Employer" => "primary", _ => "secondary" };
+    string RoleLabel(string r) => r switch { "SuperAdmin" => "Super Admin", "Employer" => "Nhà tuyển dụng", _ => "Ứng viên" };
+}
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a href="/Admin/User" class="btn btn-light btn-sm"><i class="bi bi-arrow-left"></i></a>
+    <div>
+        <h4 class="fw-bold mb-0">Chi tiết tài khoản</h4>
+        <p class="text-muted mb-0 small">#@Model.UserId — @Model.Username</p>
+    </div>
+    <div class="ms-auto d-flex gap-2">
+        <a href="/Admin/User/Edit/@Model.UserId" class="btn btn-danger btn-sm">
+            <i class="bi bi-pencil me-1"></i>Sửa
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Thông tin cơ bản -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-transparent border-bottom fw-semibold">
+                <i class="bi bi-person-circle me-2 text-danger"></i>Thông tin tài khoản
+            </div>
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(Model.Avatar))
+                {
+                    <div class="text-center mb-3">
+                        <img src="@Model.Avatar" alt="Avatar" class="rounded-circle shadow-sm"
+                             style="width:80px;height:80px;object-fit:cover;">
+                    </div>
+                }
+                <table class="table table-sm table-borderless mb-0">
+                    <tr>
+                        <td class="text-muted" style="width:40%">ID</td>
+                        <td><strong>#@Model.UserId</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Tên đăng nhập</td>
+                        <td><strong>@Model.Username</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Email</td>
+                        <td>@Model.Email</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Họ tên</td>
+                        <td>@(Model.FullName ?? "—")</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Điện thoại</td>
+                        <td>@(Model.Phone ?? "—")</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Vai trò</td>
+                        <td><span class="badge bg-@RoleBadge(Model.Role)">@RoleLabel(Model.Role)</span></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Trạng thái</td>
+                        <td>
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">Đang hoạt động</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Đã vô hiệu</span>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Ngày tạo</td>
+                        <td>@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    </tr>
+                    @if (Model.UpdatedAt.HasValue)
+                    {
+                        <tr>
+                            <td class="text-muted">Cập nhật lúc</td>
+                            <td>@Model.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                    }
+                    @if (Model.LockoutEnd.HasValue && Model.LockoutEnd > DateTime.Now)
+                    {
+                        <tr>
+                            <td class="text-muted">Bị khóa đến</td>
+                            <td class="text-danger">@Model.LockoutEnd.Value.ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                    }
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thông tin bổ sung theo vai trò -->
+    <div class="col-lg-7">
+        @if (Model.Company != null)
+        {
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-transparent border-bottom fw-semibold">
+                    <i class="bi bi-building me-2 text-primary"></i>Thông tin công ty
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr><td class="text-muted" style="width:35%">Tên công ty</td><td><strong>@Model.Company.Name</strong></td></tr>
+                        <tr><td class="text-muted">Email công ty</td><td>@Model.Company.Email</td></tr>
+                        <tr><td class="text-muted">Trạng thái</td>
+                            <td>
+                                @{
+                                    var statusBadge = Model.Company.Status switch {
+                                        "Approved" => ("success", "Đã duyệt"),
+                                        "Pending" => ("warning", "Chờ duyệt"),
+                                        "Rejected" => ("danger", "Từ chối"),
+                                        "Suspended" => ("secondary", "Tạm khóa"),
+                                        _ => ("secondary", Model.Company.Status)
+                                    };
+                                }
+                                <span class="badge bg-@statusBadge.Item1">@statusBadge.Item2</span>
+                            </td>
+                        </tr>
+                    </table>
+                    <div class="mt-2">
+                        <a href="/Admin/Company/Details/@Model.Company.CompanyId" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Xem chi tiết công ty
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (Model.CandidateProfile != null)
+        {
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-transparent border-bottom fw-semibold">
+                    <i class="bi bi-file-person me-2 text-info"></i>Hồ sơ ứng viên
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr><td class="text-muted" style="width:35%">Chức danh / Tiêu đề</td><td>@(Model.CandidateProfile.Headline ?? Model.CandidateProfile.DesiredPosition ?? "—")</td></tr>
+                        <tr><td class="text-muted">Số đơn ứng tuyển</td><td>@Model.Applications.Count</td></tr>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <!-- Thao tác nhanh -->
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-transparent border-bottom fw-semibold">
+                <i class="bi bi-lightning me-2 text-warning"></i>Thao tác nhanh
+            </div>
+            <div class="card-body d-flex flex-wrap gap-2">
+                <a href="/Admin/User/Edit/@Model.UserId" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-pencil me-1"></i>Sửa thông tin
+                </a>
+                @if (Model.Role != "SuperAdmin")
+                {
+                    <form method="post" action="/Admin/User/ToggleActive/@Model.UserId" class="d-inline">
+                        <input type="hidden" name="__RequestVerificationToken"
+                               value="@Antiforgery.GetAndStoreTokens(Context).RequestToken">
+                        <button type="submit" class="btn btn-sm @(Model.IsActive ? "btn-outline-warning" : "btn-outline-success")"
+                                onclick="return confirm('@(Model.IsActive ? "Vô hiệu hóa" : "Kích hoạt lại") tài khoản này?')">
+                            <i class="bi @(Model.IsActive ? "bi-slash-circle" : "bi-check-circle") me-1"></i>
+                            @(Model.IsActive ? "Vô hiệu hóa" : "Kích hoạt lại")
+                        </button>
+                    </form>
+                    <form method="post" action="/Admin/User/Delete/@Model.UserId" class="d-inline">
+                        <input type="hidden" name="__RequestVerificationToken"
+                               value="@Antiforgery.GetAndStoreTokens(Context).RequestToken">
+                        <button type="submit" class="btn btn-outline-danger btn-sm"
+                                onclick="return confirm('Xóa vĩnh viễn tài khoản «@Model.Username»?')">
+                            <i class="bi bi-trash3 me-1"></i>Xóa tài khoản
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
