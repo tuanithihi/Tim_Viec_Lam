@@ -93,7 +93,7 @@
                             <div class="shortcut-icon" aria-hidden="true">
                                 <i class="bi @(string.IsNullOrWhiteSpace(cat.Icon) ? "bi-briefcase" : cat.Icon)"></i>
                             </div>
-                            <div class="min-w-0">
+                            <div class="flex-grow-1 min-w-0 overflow-hidden">
                                 <div class="shortcut-name text-truncate">@cat.Name</div>
                                 <div class="shortcut-meta">@cat.JobCount tin đăng</div>
                             </div>
@@ -178,8 +178,8 @@
                                 <div class="shortcut-icon" aria-hidden="true">
                                     <i class="bi bi-geo-alt-fill"></i>
                                 </div>
-                                <div>
-                                    <div class="shortcut-name">@prov.Name</div>
+                                <div class="w-100 min-w-0 overflow-hidden">
+                                    <div class="shortcut-name text-truncate">@prov.Name</div>
                                     <div class="shortcut-meta">@prov.JobCount việc làm</div>
                                 </div>
                             </a>
@@ -211,7 +211,7 @@
                                 {
                                     <div class="shortcut-icon" aria-hidden="true"><i class="bi bi-building"></i></div>
                                 }
-                                <div class="min-w-0 flex-grow-1">
+                                <div class="min-w-0 flex-grow-1 overflow-hidden">
                                     <div class="shortcut-name text-truncate">@comp.Name</div>
                                     <div class="shortcut-meta">
                                         @comp.ActiveJobCount việc đang tuyển

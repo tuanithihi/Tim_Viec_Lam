@@ -28,6 +28,7 @@ public class DataContext : DbContext
     public DbSet<tblBenefit> Benefits { get; set; } = null!;
     public DbSet<tblJobBenefit> JobBenefits { get; set; } = null!;
     public DbSet<tblJob> Jobs { get; set; } = null!;
+    public DbSet<tblJobImage> JobImages { get; set; } = null!;
     public DbSet<tblCandidateProfile> CandidateProfiles { get; set; } = null!;
     public DbSet<tblApplication> Applications { get; set; } = null!;
     public DbSet<tblSavedJob> SavedJobs { get; set; } = null!;
@@ -336,6 +337,17 @@ public class DataContext : DbContext
         {
             entity.HasIndex(c => c.CreatedAt);
             entity.HasIndex(c => c.IsRead);
+        });
+
+        // ── tblJobImage ─────────────────────────────────────────────────────────
+        modelBuilder.Entity<tblJobImage>(entity =>
+        {
+            entity.HasIndex(ji => ji.JobId);
+
+            entity.HasOne(ji => ji.Job)
+                  .WithMany(j => j.JobImages)
+                  .HasForeignKey(ji => ji.JobId)
+                  .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

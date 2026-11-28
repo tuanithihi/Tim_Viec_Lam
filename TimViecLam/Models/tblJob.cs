@@ -126,6 +126,7 @@ public class tblJob
 
     public virtual ICollection<tblJobSkill> JobSkills { get; set; } = new List<tblJobSkill>();
     public virtual ICollection<tblJobBenefit> JobBenefits { get; set; } = new List<tblJobBenefit>();
+    public virtual ICollection<tblJobImage> JobImages { get; set; } = new List<tblJobImage>();
     public virtual ICollection<tblApplication> Applications { get; set; } = new List<tblApplication>();
     public virtual ICollection<tblSavedJob> SavedJobs { get; set; } = new List<tblSavedJob>();
 }

@@ -134,6 +134,30 @@
                     </div>
                 }
 
+                @if (job.Images.Any())
+                {
+                    <h2 class="detail-section-heading">Hình ảnh môi trường làm việc &amp; mô tả</h2>
+                    <div class="job-gallery-grid mb-4">
+                        @for (int i = 0; i < job.Images.Count; i++)
+                        {
+                            var img = job.Images[i];
+                            var thumb = string.IsNullOrWhiteSpace(img.ThumbnailPath) ? img.ImagePath : img.ThumbnailPath;
+                            <button type="button"
+                                    class="job-gallery-item"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#jobGalleryModal"
+                                    data-gallery-src="@img.ImagePath"
+                                    data-gallery-alt="@(string.IsNullOrWhiteSpace(img.Caption) ? $"Ảnh mô tả {i + 1} - {job.Title}" : img.Caption)"
+                                    onclick="document.getElementById('jobGalleryModalImg').src=this.getAttribute('data-gallery-src');document.getElementById('jobGalleryModalImg').alt=this.getAttribute('data-gallery-alt');">
+                                <img src="@thumb"
+                                     alt="@(string.IsNullOrWhiteSpace(img.Caption) ? $"Ảnh mô tả {i + 1} - {job.Title}" : img.Caption)"
+                                     class="job-gallery-thumb"
+                                     loading="lazy" />
+                            </button>
+                        }
+                    </div>
+                }
+
                 @if (job.Skills.Any())
                 {
                     <h2 class="detail-section-heading">Kỹ năng yêu cầu</h2>
@@ -231,6 +255,21 @@
                 </a>
             </div>
         </aside>
+    </div>
+</div>
+
+<!-- Modal phóng to ảnh mô tả công việc -->
+<div class="modal fade" id="jobGalleryModal" tabindex="-1" aria-labelledby="jobGalleryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h3 class="modal-title h6 mb-0" id="jobGalleryModalLabel">@job.Title</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body text-center p-2">
+                <img id="jobGalleryModalImg" src="" alt="Xem chi tiết ảnh mô tả" class="img-fluid rounded mx-auto" />
+            </div>
+        </div>
     </div>
 </div>
 

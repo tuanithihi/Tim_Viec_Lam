@@ -189,6 +189,21 @@
   gap: var(--space-3);
   transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
   height: 100%;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.shortcut-card > div:last-child {
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.shortcut-card.flex-column > div:last-child {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
 }
 
 .shortcut-card:hover {
@@ -214,11 +229,19 @@
   font-weight: var(--font-semibold);
   font-size: var(--text-sm);
   color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  width: 100%;
 }
 
 .shortcut-meta {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .home-section-muted {

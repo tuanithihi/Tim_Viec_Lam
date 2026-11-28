@@ -139,6 +139,8 @@ public class EmployerJobController : Controller
 
         if (!ModelState.IsValid)
         {
+            var existing = await _jobService.GetJobInputForEditAsync(companyId.Value, id);
+            if (existing != null) model.ExistingImages = existing.ExistingImages;
             await PopulateDropdownsAsync(companyId.Value);
             return View(model);
         }
@@ -151,6 +153,8 @@ public class EmployerJobController : Controller
                 return NotFound(result.Message);
             }
 
+            var existing = await _jobService.GetJobInputForEditAsync(companyId.Value, id);
+            if (existing != null) model.ExistingImages = existing.ExistingImages;
             ModelState.AddModelError(string.Empty, result.Message ?? "Cập nhật tin tuyển dụng thất bại.");
             await PopulateDropdownsAsync(companyId.Value);
             return View(model);

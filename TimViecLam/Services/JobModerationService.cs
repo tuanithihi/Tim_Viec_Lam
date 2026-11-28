@@ -155,6 +155,20 @@ public class JobModerationService : IJobModerationService
             RejectReason = job.RejectReason,
             Skills = job.JobSkills.Where(s => s.Skill != null).Select(s => s.Skill!.Name).ToList(),
             Benefits = job.JobBenefits.Where(b => b.Benefit != null).Select(b => b.Benefit!.Name).ToList(),
+            Images = await _context.JobImages
+                .AsNoTracking()
+                .Where(ji => ji.JobId == jobId)
+                .OrderBy(ji => ji.SortOrder)
+                .ThenBy(ji => ji.JobImageId)
+                .Select(ji => new JobImageDto
+                {
+                    JobImageId = ji.JobImageId,
+                    ImagePath = ji.ImagePath,
+                    ThumbnailPath = ji.ThumbnailPath,
+                    Caption = ji.Caption,
+                    SortOrder = ji.SortOrder
+                })
+                .ToListAsync(),
             CompanyId = job.CompanyId,
             CompanyName = job.Company != null ? job.Company.Name : string.Empty,
             CompanyLogo = job.Company != null ? job.Company.Logo : null,

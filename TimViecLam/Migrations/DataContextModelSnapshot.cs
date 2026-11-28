@@ -612,6 +612,43 @@ namespace TimViecLam.Migrations
                     b.ToTable("tblJobCategory");
                 });
 
+            modelBuilder.Entity("TimViecLam.Models.tblJobImage", b =>
+                {
+                    b.Property<int>("JobImageId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("JobImageId"));
+
+                    b.Property<string>("Caption")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ImagePath")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("JobId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ThumbnailPath")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("JobImageId");
+
+                    b.HasIndex("JobId");
+
+                    b.ToTable("tblJobImage");
+                });
+
             modelBuilder.Entity("TimViecLam.Models.tblJobSkill", b =>
                 {
                     b.Property<int>("JobId")
@@ -1206,6 +1243,17 @@ namespace TimViecLam.Migrations
                     b.Navigation("Job");
                 });
 
+            modelBuilder.Entity("TimViecLam.Models.tblJobImage", b =>
+                {
+                    b.HasOne("TimViecLam.Models.tblJob", "Job")
+                        .WithMany("JobImages")
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Job");
+                });
+
             modelBuilder.Entity("TimViecLam.Models.tblJobSkill", b =>
                 {
                     b.HasOne("TimViecLam.Models.tblJob", "Job")
@@ -1323,6 +1371,8 @@ namespace TimViecLam.Migrations
                     b.Navigation("Applications");
 
                     b.Navigation("JobBenefits");
+
+                    b.Navigation("JobImages");
 
                     b.Navigation("JobSkills");
 

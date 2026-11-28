@@ -114,6 +114,35 @@
   color: var(--gray-700);
 }
 
+/* Gallery ảnh mô tả công việc */
+.job-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
+.job-gallery-item {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--gray-50);
+  cursor: pointer;
+  padding: 0;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.job-gallery-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+.job-gallery-thumb {
+  width: 100%;
+  height: 118px;
+  object-fit: cover;
+  display: block;
+}
+
 @media (max-width: 768px) {
   .detail-hero-card,
   .detail-content-card {

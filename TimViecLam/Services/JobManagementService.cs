@@ -17,6 +17,7 @@ public class JobManagementService : IJobManagementService
     private readonly DataContext _context;
     private readonly IHtmlSanitizerService _sanitizer;
     private readonly IAuditLogService _auditLogService;
+    private readonly IFileUploadService _fileUploadService;
     private readonly ListingSettings _listingSettings;
     private readonly ILogger<JobManagementService> _logger;
 
@@ -24,6 +25,7 @@ public class JobManagementService : IJobManagementService
         DataContext context,
         IHtmlSanitizerService sanitizer,
         IAuditLogService auditLogService,
+        IFileUploadService fileUploadService,
         IOptions<ListingSettings> listingOptions,
         IConfiguration configuration,
         ILogger<JobManagementService> logger)
@@ -31,6 +33,7 @@ public class JobManagementService : IJobManagementService
         _context = context;
         _sanitizer = sanitizer;
         _auditLogService = auditLogService;
+        _fileUploadService = fileUploadService;
         _logger = logger;
 
         // Ưu tiên đọc cấu hình từ Options, fallback sang Configuration
@@ -38,6 +41,10 @@ public class JobManagementService : IJobManagementService
         if (configuration.GetSection("ListingSettings:AutoApprove").Exists())
         {
             _listingSettings.AutoApprove = configuration.GetValue<bool>("ListingSettings:AutoApprove");
+        }
+        if (configuration.GetSection("ListingSettings:MaxImagesPerJob").Exists())
+        {
+            _listingSettings.MaxImagesPerJob = configuration.GetValue<int>("ListingSettings:MaxImagesPerJob");
         }
     }
 
@@ -271,6 +278,13 @@ public class JobManagementService : IJobManagementService
             }
         }
 
+        // Tải lên nhiều ảnh mô tả (nếu có)
+        var uploadErr = await AttachUploadedImagesAsync(job, model.ImageFiles, startingOrder: 0);
+        if (!string.IsNullOrEmpty(uploadErr))
+        {
+            return (false, uploadErr, null);
+        }
+
         _context.Jobs.Add(job);
         await _context.SaveChangesAsync();
 
@@ -292,6 +306,7 @@ public class JobManagementService : IJobManagementService
         var job = await _context.Jobs
             .Include(j => j.JobSkills)
             .Include(j => j.JobBenefits)
+            .Include(j => j.JobImages)
             .AsNoTracking()
             .FirstOrDefaultAsync(j => j.JobId == jobId && j.CompanyId == companyId);
 
@@ -317,6 +332,18 @@ public class JobManagementService : IJobManagementService
             Requirements = job.Requirements,
             SkillIds = job.JobSkills.Select(js => js.SkillId).ToList(),
             BenefitIds = job.JobBenefits.Select(jb => jb.BenefitId).ToList(),
+            ExistingImages = job.JobImages
+                .OrderBy(ji => ji.SortOrder)
+                .ThenBy(ji => ji.JobImageId)
+                .Select(ji => new JobImageDto
+                {
+                    JobImageId = ji.JobImageId,
+                    ImagePath = ji.ImagePath,
+                    ThumbnailPath = ji.ThumbnailPath,
+                    Caption = ji.Caption,
+                    SortOrder = ji.SortOrder
+                })
+                .ToList(),
             IsDraft = job.ApprovalStatus == "Draft"
         };
     }
@@ -327,6 +354,7 @@ public class JobManagementService : IJobManagementService
         var job = await _context.Jobs
             .Include(j => j.JobSkills)
             .Include(j => j.JobBenefits)
+            .Include(j => j.JobImages)
             .Include(j => j.Company)
             .FirstOrDefaultAsync(j => j.JobId == jobId && j.CompanyId == companyId);
 
@@ -429,6 +457,34 @@ public class JobManagementService : IJobManagementService
             {
                 job.JobBenefits.Add(new tblJobBenefit { JobId = jobId, BenefitId = bId });
             }
+        }
+
+        // Xử lý xóa các ảnh cũ được đánh dấu xóa
+        var toDelete = (model.DeleteImageIds != null && model.DeleteImageIds.Count > 0)
+            ? job.JobImages.Where(ji => model.DeleteImageIds.Contains(ji.JobImageId)).ToList()
+            : new List<tblJobImage>();
+
+        int remainingCount = job.JobImages.Count - toDelete.Count;
+        int maxImages = _listingSettings.MaxImagesPerJob > 0 ? _listingSettings.MaxImagesPerJob : 5;
+        int newCount = model.ImageFiles?.Count(f => f != null && f.Length > 0) ?? 0;
+
+        if (remainingCount + newCount > maxImages)
+        {
+            return (false, $"Mỗi tin tuyển dụng chỉ được lưu tối đa {maxImages} ảnh mô tả (hiện còn {remainingCount} ảnh).");
+        }
+
+        // Upload ảnh mới trước (nếu có lỗi thì dừng không xóa ảnh cũ)
+        int nextOrder = job.JobImages.Any() ? job.JobImages.Max(ji => ji.SortOrder) + 1 : 0;
+        var uploadErr = await AttachUploadedImagesAsync(job, model.ImageFiles, startingOrder: nextOrder, existingCount: remainingCount);
+        if (!string.IsNullOrEmpty(uploadErr))
+        {
+            return (false, uploadErr);
+        }
+
+        foreach (var img in toDelete)
+        {
+            _fileUploadService.DeleteFile(img.ImagePath);
+            _context.JobImages.Remove(img);
         }
 
         await _context.SaveChangesAsync();
@@ -608,6 +664,7 @@ public class JobManagementService : IJobManagementService
         var job = await _context.Jobs
             .Include(j => j.JobSkills)
             .Include(j => j.JobBenefits)
+            .Include(j => j.JobImages)
             .FirstOrDefaultAsync(j => j.JobId == jobId && j.CompanyId == companyId);
 
         if (job == null)
@@ -622,6 +679,12 @@ public class JobManagementService : IJobManagementService
             return (false, "Không thể xóa tin tuyển dụng đã có ứng viên nộp hồ sơ. Vui lòng chọn đóng tin.");
         }
 
+        foreach (var img in job.JobImages)
+        {
+            _fileUploadService.DeleteFile(img.ImagePath);
+        }
+
+        _context.JobImages.RemoveRange(job.JobImages);
         _context.JobSkills.RemoveRange(job.JobSkills);
         _context.JobBenefits.RemoveRange(job.JobBenefits);
         _context.Jobs.Remove(job);
@@ -671,6 +734,65 @@ public class JobManagementService : IJobManagementService
         if (string.IsNullOrWhiteSpace(model.Description))
         {
             return "Mô tả công việc không được để trống.";
+        }
+
+        int maxImages = _listingSettings.MaxImagesPerJob > 0 ? _listingSettings.MaxImagesPerJob : 5;
+        int uploadCount = model.ImageFiles?.Count(f => f != null && f.Length > 0) ?? 0;
+        if (uploadCount > maxImages)
+        {
+            return $"Chỉ được tải lên tối đa {maxImages} ảnh mô tả cho mỗi tin tuyển dụng.";
+        }
+
+        return null;
+    }
+
+    private async Task<string?> AttachUploadedImagesAsync(
+        tblJob job,
+        List<IFormFile>? files,
+        int startingOrder,
+        int existingCount = 0)
+    {
+        if (files == null || files.Count == 0) return null;
+
+        var nonEmptyFiles = files.Where(f => f != null && f.Length > 0).ToList();
+        if (nonEmptyFiles.Count == 0) return null;
+
+        int maxImages = _listingSettings.MaxImagesPerJob > 0 ? _listingSettings.MaxImagesPerJob : 5;
+        if (existingCount + nonEmptyFiles.Count > maxImages)
+        {
+            return $"Tổng số ảnh mô tả không được vượt quá {maxImages} ảnh.";
+        }
+
+        var uploadedPaths = new List<string>();
+        int order = startingOrder;
+
+        foreach (var file in nonEmptyFiles)
+        {
+            var res = await _fileUploadService.UploadImageWithThumbnailAsync(
+                file,
+                targetFolder: "uploads/jobs",
+                thumbMaxWidth: 480,
+                thumbMaxHeight: 360,
+                maxFileSizeBytes: 3 * 1024 * 1024);
+
+            if (!res.IsValid || string.IsNullOrEmpty(res.RelativePath))
+            {
+                // Hoàn tác các file đã lưu trong lượt nếu gặp file lỗi
+                foreach (var p in uploadedPaths)
+                {
+                    _fileUploadService.DeleteFile(p);
+                }
+                return res.ErrorMessage ?? "Không thể tải lên ảnh mô tả.";
+            }
+
+            uploadedPaths.Add(res.RelativePath);
+            job.JobImages.Add(new tblJobImage
+            {
+                ImagePath = res.RelativePath,
+                ThumbnailPath = res.ThumbnailRelativePath ?? res.RelativePath,
+                SortOrder = order++,
+                CreatedAt = DateTime.Now
+            });
         }
 
         return null;

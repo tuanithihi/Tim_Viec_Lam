@@ -188,11 +188,42 @@
         });
     }
 
+    // 5. Filter drawer (tương thích Bootstrap 5.1 cho di động)
+    function initFilterDrawer() {
+        var drawer = document.getElementById('filterOffcanvas');
+        var backdrop = document.getElementById('filterDrawerBackdrop');
+        var openBtn = document.getElementById('btnOpenFilterDrawer');
+        var closeBtn = document.getElementById('btnCloseFilterDrawer');
+        if (!drawer || !openBtn) return;
+
+        function openDrawer() {
+            drawer.classList.add('show');
+            if (backdrop) backdrop.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDrawer() {
+            drawer.classList.remove('show');
+            if (backdrop) backdrop.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        openBtn.addEventListener('click', openDrawer);
+        if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+        if (backdrop) backdrop.addEventListener('click', closeDrawer);
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && drawer.classList.contains('show')) {
+                closeDrawer();
+            }
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         initKeywordSuggest('heroKeywordInput', 'heroSuggestList', 'heroSearchForm');
         initKeywordSuggest('filterKeyword', 'listingSuggestList', null);
         initGeoCascade();
         initListingControls();
         initShareCopy();
+        initFilterDrawer();
     });
 })();

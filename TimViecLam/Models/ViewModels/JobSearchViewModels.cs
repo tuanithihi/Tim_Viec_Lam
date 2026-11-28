@@ -196,6 +196,7 @@ public class JobDetailViewModel
 
     public List<SkillViewModel> Skills { get; set; } = new();
     public List<BenefitViewModel> Benefits { get; set; } = new();
+    public List<JobImageDto> Images { get; set; } = new();
 }
 
 /// <summary>

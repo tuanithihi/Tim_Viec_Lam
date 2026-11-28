@@ -427,6 +427,18 @@ public class JobSearchService : IJobSearchService
                         Slug = jb.Benefit.Slug,
                         Icon = jb.Benefit.Icon
                     })
+                    .ToList(),
+                Images = j.JobImages
+                    .OrderBy(ji => ji.SortOrder)
+                    .ThenBy(ji => ji.JobImageId)
+                    .Select(ji => new JobImageDto
+                    {
+                        JobImageId = ji.JobImageId,
+                        ImagePath = ji.ImagePath,
+                        ThumbnailPath = ji.ThumbnailPath,
+                        Caption = ji.Caption,
+                        SortOrder = ji.SortOrder
+                    })
                     .ToList()
             })
             .FirstOrDefaultAsync();

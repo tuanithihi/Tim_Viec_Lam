@@ -24,7 +24,7 @@
         <p class="text-muted text-sm mt-1">Điền đầy đủ thông tin vị trí để tiếp cận đúng ứng viên tiềm năng.</p>
     </div>
 
-    <form asp-action="Create" method="post" id="jobForm">
+    <form asp-action="Create" method="post" enctype="multipart/form-data" id="jobForm">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="IsDraft" id="inputIsDraft" value="false" />
 
@@ -174,6 +174,15 @@
                             <textarea asp-for="Requirements" class="form-control" rows="6" placeholder="Kỹ năng chuyên môn, kinh nghiệm thực tế, thái độ làm việc..."></textarea>
                             <span asp-validation-for="Requirements" class="text-danger text-xs"></span>
                         </div>
+
+                        <div class="mb-0">
+                            <label for="inputJobImages" class="form-label small fw-semibold">
+                                <i class="bi bi-images me-1 text-primary"></i>Ảnh mô tả công việc &amp; môi trường làm việc (tối đa 5 ảnh)
+                            </label>
+                            <input type="file" name="ImageFiles" id="inputJobImages" class="form-control" multiple accept=".jpg,.jpeg,.png,.webp,.gif" />
+                            <div class="form-text text-xs">Chọn cùng lúc nhiều ảnh (JPG, PNG, WEBP, GIF, tối đa 3MB/ảnh).</div>
+                            <div id="jobImagesPreview" class="row g-2 mt-2"></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -315,6 +324,27 @@
                 btnSaveDraft.addEventListener('click', function () {
                     if (inputIsDraft) inputIsDraft.value = 'true';
                     form.submit();
+                });
+            }
+
+            // Xem trước nhiều ảnh tải lên
+            const imgInput = document.getElementById('inputJobImages');
+            const previewWrap = document.getElementById('jobImagesPreview');
+            if (imgInput && previewWrap) {
+                imgInput.addEventListener('change', function () {
+                    previewWrap.innerHTML = '';
+                    Array.from(imgInput.files || []).slice(0, 5).forEach(function (file) {
+                        const col = document.createElement('div');
+                        col.className = 'col-4 col-md-3';
+                        const img = document.createElement('img');
+                        img.className = 'img-thumbnail w-100';
+                        img.style.height = '90px';
+                        img.style.objectFit = 'cover';
+                        img.alt = file.name;
+                        img.src = URL.createObjectURL(file);
+                        col.appendChild(img);
+                        previewWrap.appendChild(col);
+                    });
                 });
             }
         });

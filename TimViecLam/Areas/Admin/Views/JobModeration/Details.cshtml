@@ -179,6 +179,26 @@
                         </div>
                     </div>
 
+                    @if (Model.Images.Count > 0)
+                    {
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-dark mb-3"><i class="bi bi-images me-1 text-primary"></i>Ảnh mô tả công việc (@Model.Images.Count):</h6>
+                            <div class="row g-2">
+                                @foreach (var img in Model.Images)
+                                {
+                                    <div class="col-6 col-md-4">
+                                        <a href="@img.ImagePath" target="_blank" class="d-block border rounded overflow-hidden">
+                                            <img src="@(string.IsNullOrWhiteSpace(img.ThumbnailPath) ? img.ImagePath : img.ThumbnailPath)"
+                                                 alt="Ảnh mô tả công việc"
+                                                 class="img-fluid w-100"
+                                                 style="height: 130px; object-fit: cover;" />
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
                     <!-- Yêu cầu công việc -->
                     @if (!string.IsNullOrWhiteSpace(Model.Requirements))
                     {

@@ -1,7 +1,20 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 using TimViecLam.Models;
 
 namespace TimViecLam.Models.ViewModels;
+
+/// <summary>
+/// DTO thông tin ảnh mô tả của tin tuyển dụng.
+/// </summary>
+public class JobImageDto
+{
+    public int JobImageId { get; set; }
+    public string ImagePath { get; set; } = string.Empty;
+    public string? ThumbnailPath { get; set; }
+    public string? Caption { get; set; }
+    public int SortOrder { get; set; }
+}
 
 /// <summary>
 /// Model tạo mới hoặc cập nhật Tin tuyển dụng (chống Over-posting: không nhận CompanyId, ApprovalStatus, ViewCount từ client).
@@ -76,6 +89,16 @@ public class JobInputModel
 
     [Display(Name = "Danh sách phúc lợi")]
     public List<int> BenefitIds { get; set; } = new();
+
+    /// <summary>Danh sách file ảnh mới tải lên khi tạo hoặc sửa tin.</summary>
+    [Display(Name = "Ảnh mô tả công việc")]
+    public List<IFormFile>? ImageFiles { get; set; }
+
+    /// <summary>Danh sách ảnh hiện có của tin (hiển thị khi chỉnh sửa).</summary>
+    public List<JobImageDto> ExistingImages { get; set; } = new();
+
+    /// <summary>Danh sách ID các ảnh hiện có được chọn xóa khi chỉnh sửa.</summary>
+    public List<int>? DeleteImageIds { get; set; }
 
     /// <summary>
     /// Nếu true: lưu dưới dạng bản nháp (Draft), không gửi duyệt ngay.
@@ -198,6 +221,7 @@ public class JobModerationDetailsViewModel
     public string? RejectReason { get; set; }
     public List<string> Skills { get; set; } = new();
     public List<string> Benefits { get; set; } = new();
+    public List<JobImageDto> Images { get; set; } = new();
 
     // Thông tin công ty
     public int CompanyId { get; set; }

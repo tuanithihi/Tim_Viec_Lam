@@ -129,9 +129,8 @@
                 </p>
             </div>
             <button type="button"
+                    id="btnOpenFilterDrawer"
                     class="btn-brand-outline btn btn-sm d-lg-none"
-                    data-bs-toggle="offcanvas"
-                    data-bs-target="#filterOffcanvas"
                     aria-controls="filterOffcanvas">
                 <i class="bi bi-funnel me-1" aria-hidden="true"></i>Bộ lọc tìm kiếm
             </button>
@@ -139,17 +138,19 @@
     </div>
 </section>
 
+<div id="filterDrawerBackdrop" class="filter-drawer-backdrop"></div>
+
 <div class="container-xl py-4">
     <div class="row g-4">
-        <!-- Cột Bộ lọc (Sidebar trên Desktop >= 992px, Offcanvas trên Mobile/Tablet) -->
-        <aside class="col-lg-3" aria-label="Bộ lọc tìm kiếm việc làm">
-            <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="filterOffcanvas" aria-labelledby="filterOffcanvasLabel">
-                <div class="offcanvas-header border-bottom d-lg-none">
-                    <h2 class="offcanvas-title h6 fw-bold mb-0" id="filterOffcanvasLabel">Bộ lọc tìm kiếm</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#filterOffcanvas" aria-label="Đóng bộ lọc"></button>
+        <!-- Cột Bộ lọc (Sidebar cố định trong col-lg-3 trên Desktop >= 992px, Drawer trượt trên Mobile/Tablet) -->
+        <aside class="col-12 col-lg-3 min-w-0" aria-label="Bộ lọc tìm kiếm việc làm">
+            <div class="filter-drawer" id="filterOffcanvas" aria-labelledby="filterOffcanvasLabel">
+                <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom d-lg-none">
+                    <h2 class="h6 fw-bold mb-0" id="filterOffcanvasLabel">Bộ lọc tìm kiếm</h2>
+                    <button type="button" id="btnCloseFilterDrawer" class="btn-close" aria-label="Đóng bộ lọc"></button>
                 </div>
 
-                <div class="offcanvas-body p-lg-0">
+                <div>
                     <form id="jobFilterForm" method="get" action="/viec-lam" class="filter-sidebar-card w-100">
                         <input type="hidden" id="hiddenSortBy" name="SortBy" value="@c.SortBy" />
                         <input type="hidden" id="hiddenViewMode" name="ViewMode" value="@c.ViewMode" />
@@ -359,7 +360,7 @@
         </aside>
 
         <!-- Cột Kết quả -->
-        <div class="col-lg-9">
+        <div class="col-12 col-lg-9 min-w-0">
             <!-- Chip bộ lọc đang kích hoạt -->
             @if (hasAnyFilter)
             {

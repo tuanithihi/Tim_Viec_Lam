@@ -19,6 +19,49 @@
   border-radius: var(--radius-lg);
   padding: var(--space-4);
   box-shadow: var(--shadow-subtle);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Filter drawer tương thích Bootstrap 5.1 (không bị lỗi width 400px của .offcanvas-start) */
+.filter-drawer {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.filter-drawer-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  z-index: 1050;
+}
+
+.filter-drawer-backdrop.show {
+  display: block;
+}
+
+@media (max-width: 991.98px) {
+  .filter-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(330px, 88vw);
+    max-width: 100vw;
+    z-index: 1055;
+    background-color: var(--color-bg-card);
+    overflow-y: auto;
+    padding: var(--space-3);
+    transform: translateX(-105%);
+    transition: transform var(--transition-normal);
+  }
+  .filter-drawer.show {
+    transform: translateX(0);
+    box-shadow: var(--shadow-drawer);
+  }
 }
 
 .filter-group {
@@ -125,14 +168,13 @@
 
 /* List view card modifier */
 .jobs-view-list .job-card {
-  flex-direction: row;
+  flex-direction: column;
 }
 
 .jobs-view-list .job-card-body {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--space-3);
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .suggest-wrapper {
