@@ -147,6 +147,7 @@ builder.Services.AddSingleton<IHtmlSanitizerService, HtmlSanitizerService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddScoped<IJobManagementService, JobManagementService>();
 builder.Services.AddScoped<IJobModerationService, JobModerationService>();
+builder.Services.AddScoped<IJobSearchService, JobSearchService>();
 
 var app = builder.Build();
 

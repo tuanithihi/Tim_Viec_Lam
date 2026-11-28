@@ -566,6 +566,24 @@ public static class DataSeeder
         var existingCount = await context.Jobs.CountAsync();
         if (existingCount >= 45)
         {
+            // Đảm bảo bộ dữ liệu mẫu Published luôn có >= 40 tin còn hạn khi đồng hồ hệ thống tiến tới
+            var now = DateTime.Now;
+            var activePublishedCount = await context.Jobs
+                .CountAsync(j => j.ApprovalStatus == "Published" && j.ExpiresAt > now);
+            if (activePublishedCount < 40)
+            {
+                var expiredSeedJobs = await context.Jobs
+                    .Where(j => j.ApprovalStatus == "Published" && j.ExpiresAt <= now)
+                    .ToListAsync();
+                foreach (var ej in expiredSeedJobs)
+                {
+                    ej.ExpiresAt = now.AddDays(30);
+                }
+                if (expiredSeedJobs.Count > 0)
+                {
+                    await context.SaveChangesAsync();
+                }
+            }
             return; // Đã đủ dữ liệu, bảo đảm idempotent
         }
 

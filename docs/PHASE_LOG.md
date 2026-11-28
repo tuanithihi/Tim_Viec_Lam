@@ -221,3 +221,41 @@
 - **Rủi ro / việc để giai đoạn sau**:
   - Tự động hóa cập nhật trạng thái `Expired` cho các tin quá hạn nộp sẽ được kích hoạt thông qua Background Service ở Sprint tương ứng.
   - Chức năng tìm kiếm việc làm nâng cao theo từ khóa, ngành nghề, bán kính và bản đồ sẽ triển khai tại Sprint 4A.
+
+## SPRINT 4 · NHÓM 1 (4A) — Quản lý tìm kiếm việc làm (Chức năng 6)
+- **Thời gian hoàn thành**: 2026-11-29 01:49:00
+- **Trạng thái**: PASS
+- **Lệnh đã chạy**:
+  1. `dotnet build TimViecLam.sln`: Build succeeded (0 Warning(s), 0 Error(s))
+  2. `dotnet test TimViecLam.sln --filter "FullyQualifiedName~Sprint4A" --no-build`: Passed: 26, Failed: 0, Skipped: 0, Total: 26, Duration: 2 s
+  3. Smoke test HTTP trên ứng dụng chạy thực tế (`http://127.0.0.1:5199`, kết nối SQL Server `.\SQLEXPRESS`):
+     - `GET /health` -> 200 OK (`Healthy`)
+     - `GET /api/jobs/search?keyword=dotnet&page=1&pageSize=5` -> 200 OK (trả dữ liệu thật)
+     - `GET /api/jobs/search?keyword=lap%20trinh%20vien&sortBy=relevance&pageSize=3` -> 200 OK
+     - `GET /api/jobs/search?lat=21.0285&lng=105.8544&radiusKm=15&sortBy=nearest` -> 200 OK
+     - `GET /api/jobs/search?lat=999` -> 400 Bad Request
+     - `GET /api/jobs/map?swLat=20.9&swLng=105.7&neLat=21.1&neLng=105.9` -> 200 OK
+     - `GET /api/jobs/map?swLat=21.5&swLng=105.7&neLat=21.0&neLng=105.9` -> 400 Bad Request
+     - `GET /api/jobs/suggest?prefix=lap` -> 200 OK
+- **Danh sách mã AC đã phủ**:
+  - `AC-S4A.1`: Áp dụng `WhereVisibleToPublic()` toàn diện: tin `Draft`/`Pending`/`Rejected`/`Expired`/`Closed`, tin quá hạn, tin của công ty `Pending`/`Suspended` không xuất hiện; hồi quy `SuspendCompanyAsync`/`UnsuspendCompanyAsync` ẩn và khôi phục tin ngay lập tức.
+  - `AC-S4A.2`: Tìm không dấu `"lap trinh vien"` và có dấu `"Lập trình viên"` cho cùng kết quả; từ khóa trong ngoặc kép khớp cụm liên tiếp; `"dotnet"` khớp tin có kỹ năng `.NET` theo quy tắc đồng nghĩa.
+  - `AC-S4A.3`: Khớp mọi token (AND): `"kế toán trưởng"` không trả về tin thiếu từ `"trưởng"`.
+  - `AC-S4A.4`: Lọc lương chồng lấp xử lý đúng ≥ 6 ca biên (`SalaryMin == null`, `SalaryMax == null`, bằng đúng biên, thỏa thuận `IncludeNegotiable = true/false`, quy đổi USD → VND qua `Search:UsdToVnd`).
+  - `AC-S4A.5`: Tìm theo bán kính (bounding box trong SQL + lọc tinh Haversine): sai số `DistanceKm` ≤ 1%, loại tin ngoài bán kính và tin làm việc từ xa; điểm trên biên xử lý nhất quán; sắp xếp `nearest`.
+  - `AC-S4A.6`: Đầu vào xấu (`Lat=999`, `RadiusKm=-5`, `Page=-1`, `PageSize=100000`, `Keyword` 5.000 ký tự, `'; DROP TABLE`) không gây 500 và không SQL injection.
+  - `AC-S4A.7`: Phân trang ổn định với khóa phụ `JobId`: tổng số phần tử qua các trang bằng `TotalItems`, không trùng/thiếu; trang vượt `TotalPages` trả rỗng.
+  - `AC-S4A.8`: `GetMapPinsAsync` chỉ trả ghim trong hộp giới hạn, giới hạn tối đa 500 ghim kèm cờ `Truncated = true`, hộp đảo ngược (`Sw > Ne`) ném `ArgumentException` và API trả `400 Bad Request`.
+  - `AC-S4A.9`: Đếm truy vấn SQL qua `QueryCounterInterceptor`: `SearchJobsAsync` ≤ 6 truy vấn (cả tìm thường và tìm bán kính), `GetMapPinsAsync` ≤ 2 truy vấn, độc lập số lượng kết quả (10 vs 200 bản ghi).
+  - `AC-S4A.10`: Lọc theo `ProvinceSlug`/`DistrictSlug` qua `IGeoService` có `IMemoryCache`, chỉ truy vấn có điều kiện `WHERE` (≤ 1 bản ghi), không tải toàn bộ bảng.
+  - `AC-S4A.11`: `DisplayHelper.FormatSalary` định dạng chuẩn xác `"15 - 25 triệu"`, `"Từ 20 triệu"`, `"Đến 30 triệu"`, `"Thỏa thuận"`, `"1.000 - 2.000 USD"` và các ca biên (`0`, `null`, `min > max`).
+  - `AC-S4A.12`: `ApiJobsController` (`/api/jobs/search`, `/api/jobs/map`, `/api/jobs/suggest`) trả đúng HTTP status và schema JSON; tham số sai trả `400 Bad Request` kèm thông báo tiếng Việt.
+  - `AC-S4A.13`: Xếp hạng `relevance` sắp đúng thứ tự ưu tiên Tiêu đề > Kỹ năng > Công ty > Mô tả.
+  - `AC-S4A.14`: `GetJobDetailAsync` trả `null` với tin không công khai hoặc sai `slug`; `GetSimilarJobsAsync` loại trừ chính tin gốc và chỉ trả tin công khai.
+- **Giả định đã chọn**:
+  - Đồng nghĩa tìm kiếm kỹ thuật: `"dotnet"` ↔ `".net"` và `"csharp"` ↔ `"c#"`, giúp `"dotnet"` khớp tin có kỹ năng `.NET`/`.NET Core` mà không cần sửa dữ liệu gốc.
+  - Tỷ giá quy đổi mặc định `Search:UsdToVnd = 25000` trong `appsettings.json`.
+  - Khi lọc khoảng lương (`MinSalary`/`MaxSalary`), mặc định `IncludeNegotiable = false` để trả về các tin đúng khoảng lương người dùng lọc (và bao gồm thỏa thuận khi `IncludeNegotiable = true`).
+  - Khung bán kính dùng 110.5 km/độ ở hộp bao thô trước khi tính Haversine (`R = 6371.0` km) để không bỏ sót điểm sát biên; gia hạn `ExpiresAt` cho các tin seed `Published` khi đồng hồ hệ thống vượt quá hạn seed cũ để bảo đảm luôn có ≥ 40 tin công khai mẫu.
+- **Rủi ro / việc để giai đoạn sau**:
+  - Giao diện trang danh sách việc làm `/viec-lam`, trang chi tiết `/viec-lam/{slug}-{id}`, bản đồ Leaflet tích hợp `/api/jobs/map` và hộp gợi ý `/api/jobs/suggest` sẽ được triển khai ở Sprint 4B.

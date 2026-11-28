@@ -99,6 +99,96 @@ public class GeoService : IGeoService
         return wards;
     }
 
+    public async Task<GeoItemDto?> GetProvinceBySlugAsync(string slug)
+    {
+        if (string.IsNullOrWhiteSpace(slug)) return null;
+        string normalized = slug.Trim().ToLowerInvariant();
+        var provinces = await GetProvincesAsync();
+        return provinces.FirstOrDefault(p => string.Equals(p.Slug, normalized, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public async Task<GeoItemDto?> GetProvinceByIdAsync(int provinceId)
+    {
+        if (provinceId <= 0) return null;
+        var provinces = await GetProvincesAsync();
+        return provinces.FirstOrDefault(p => p.Id == provinceId);
+    }
+
+    public async Task<GeoItemDto?> GetDistrictBySlugAsync(string slug, int? provinceId = null)
+    {
+        if (string.IsNullOrWhiteSpace(slug)) return null;
+        string normalized = slug.Trim().ToLowerInvariant();
+
+        // Nếu biết trước tỉnh, tận dụng danh sách quận của tỉnh đó đã cache
+        if (provinceId.HasValue && provinceId.Value > 0)
+        {
+            var districtsOfProv = await GetDistrictsByProvinceIdAsync(provinceId.Value);
+            return districtsOfProv.FirstOrDefault(d => string.Equals(d.Slug, normalized, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Chỉ truy vấn 1 dòng theo Slug có index và cache riêng (KHÔNG tải cả bảng)
+        var cacheKey = $"Geo_District_Slug_{normalized}";
+        if (!_cache.TryGetValue(cacheKey, out GeoItemDto? district))
+        {
+            district = await _context.Districts
+                .AsNoTracking()
+                .Where(d => d.Slug == normalized)
+                .Select(d => new GeoItemDto
+                {
+                    Id = d.DistrictId,
+                    Code = d.Code,
+                    Name = d.Name,
+                    FullName = d.FullName,
+                    Slug = d.Slug
+                })
+                .FirstOrDefaultAsync();
+
+            if (district != null)
+            {
+                _cache.Set(cacheKey, district, CacheDuration);
+            }
+        }
+
+        return district;
+    }
+
+    public async Task<GeoItemDto?> GetWardBySlugAsync(string slug, int? districtId = null)
+    {
+        if (string.IsNullOrWhiteSpace(slug)) return null;
+        string normalized = slug.Trim().ToLowerInvariant();
+
+        if (districtId.HasValue && districtId.Value > 0)
+        {
+            var wardsOfDist = await GetWardsByDistrictIdAsync(districtId.Value);
+            return wardsOfDist.FirstOrDefault(w => string.Equals(w.Slug, normalized, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Chỉ truy vấn 1 dòng theo Slug có index và cache riêng (KHÔNG tải cả bảng)
+        var cacheKey = $"Geo_Ward_Slug_{normalized}";
+        if (!_cache.TryGetValue(cacheKey, out GeoItemDto? ward))
+        {
+            ward = await _context.Wards
+                .AsNoTracking()
+                .Where(w => w.Slug == normalized)
+                .Select(w => new GeoItemDto
+                {
+                    Id = w.WardId,
+                    Code = w.Code,
+                    Name = w.Name,
+                    FullName = w.FullName,
+                    Slug = w.Slug
+                })
+                .FirstOrDefaultAsync();
+
+            if (ward != null)
+            {
+                _cache.Set(cacheKey, ward, CacheDuration);
+            }
+        }
+
+        return ward;
+    }
+
     public async Task<PagedResult<LocationProvinceViewModel>> GetPagedProvincesAsync(string? search, int page, int pageSize)
     {
         if (page < 1) page = 1;
@@ -138,4 +228,3 @@ public class GeoService : IGeoService
         };
     }
 }
-
