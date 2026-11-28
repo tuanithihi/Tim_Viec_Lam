@@ -1099,24 +1099,7 @@ public class JobSearchService : IJobSearchService
     private static JobCardViewModel FinalizeJobCard(JobCardViewModel card)
     {
         card.FormattedSalary = DisplayHelper.FormatSalary(card.SalaryMin, card.SalaryMax, card.SalaryUnit, card.IsSalaryNegotiable);
-
-        if (card.WorkMode == "Remote" && string.IsNullOrEmpty(card.ProvinceName))
-        {
-            card.LocationDisplay = "Làm việc từ xa (Remote)";
-        }
-        else if (!string.IsNullOrEmpty(card.DistrictName) && !string.IsNullOrEmpty(card.ProvinceName))
-        {
-            card.LocationDisplay = $"{card.DistrictName}, {card.ProvinceName}";
-        }
-        else if (!string.IsNullOrEmpty(card.ProvinceName))
-        {
-            card.LocationDisplay = card.ProvinceName;
-        }
-        else
-        {
-            card.LocationDisplay = "Toàn quốc";
-        }
-
+        card.LocationDisplay = DisplayHelper.FormatJobLocation(card.WorkMode, card.ProvinceName, card.DistrictName);
         return card;
     }
 

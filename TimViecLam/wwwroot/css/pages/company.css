@@ -1,0 +1,72 @@
+/* ── Company Directory & Profile Pages ───────────────────────── */
+
+.company-card {
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.company-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--brand-primary-border);
+}
+
+.company-card-logo {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background-color: var(--gray-50);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.company-banner {
+  background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-hover) 100%);
+  color: var(--color-text-inverse);
+  padding: var(--space-8) 0;
+}
+
+.company-profile-logo {
+  width: 92px;
+  height: 92px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-card);
+  border: 2px solid var(--color-bg-card);
+  object-fit: contain;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-card);
+}
+
+.company-profile-title {
+  color: var(--color-text-inverse);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-bold);
+  margin-bottom: var(--space-2);
+}
+
+.workplace-item {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  background-color: var(--gray-50);
+}
+
+@media (max-width: 768px) {
+  .company-banner {
+    padding: var(--space-6) 0;
+  }
+  .company-profile-logo {
+    width: 68px;
+    height: 68px;
+  }
+  .company-profile-title {
+    font-size: var(--text-xl);
+  }
+}

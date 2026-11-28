@@ -1,0 +1,239 @@
+@model TimViecLam.Models.ViewModels.JobPublicDetailPageViewModel
+@{
+    var job = Model.Job;
+    var canonicalPath = $"/viec/{job.Slug}-{job.JobId}";
+    var returnUrl = Uri.EscapeDataString(canonicalPath);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/detail.css" asp-append-version="true" />
+}
+
+<div class="container-xl py-4">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb-wrap pt-0 pb-3" aria-label="Breadcrumb">
+        <ol class="breadcrumb-list">
+            <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+            <li class="breadcrumb-separator" aria-hidden="true">/</li>
+            <li class="breadcrumb-item"><a href="/viec-lam">Việc làm</a></li>
+            @if (!string.IsNullOrWhiteSpace(job.CategoryName))
+            {
+                <li class="breadcrumb-separator" aria-hidden="true">/</li>
+                <li class="breadcrumb-item"><a href="/viec-lam?CategoryId=@job.CategoryId">@job.CategoryName</a></li>
+            }
+            <li class="breadcrumb-separator" aria-hidden="true">/</li>
+            <li class="breadcrumb-item active" aria-current="page">@job.Title</li>
+        </ol>
+    </nav>
+
+    <!-- Biểu ngữ cảnh báo tin đã hết hạn -->
+    @if (Model.IsExpired)
+    {
+        <div class="expired-banner mb-4 d-flex align-items-center gap-3" role="status">
+            <i class="bi bi-exclamation-triangle-fill fs-4 text-warning" aria-hidden="true"></i>
+            <div>
+                <strong>Tin tuyển dụng này đã hết hạn nộp hồ sơ</strong>
+                <div class="small">Bạn có thể xem tham khảo nội dung hoặc khám phá các vị trí tương tự đang tuyển bên dưới.</div>
+            </div>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- Cột nội dung chính -->
+        <div class="col-lg-8">
+            <div class="detail-hero-card mb-4">
+                <div class="d-flex flex-wrap align-items-start gap-3">
+                    @if (!string.IsNullOrWhiteSpace(job.CompanyLogo))
+                    {
+                        <img src="@job.CompanyLogo" alt="Logo @job.CompanyName" class="detail-company-logo" />
+                    }
+                    else
+                    {
+                        <div class="detail-company-logo d-flex align-items-center justify-content-center text-muted">
+                            <i class="bi bi-building fs-2" aria-hidden="true"></i>
+                        </div>
+                    }
+
+                    <div class="flex-grow-1 min-w-0">
+                        <h1 class="detail-job-title">@job.Title</h1>
+                        <div class="mb-2">
+                            <a href="/cong-ty/@job.CompanySlug" class="fw-semibold text-decoration-none">
+                                <i class="bi bi-building me-1" aria-hidden="true"></i>@job.CompanyName
+                            </a>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <span class="detail-salary-highlight">
+                                <i class="bi bi-cash-stack me-1" aria-hidden="true"></i>@job.FormattedSalary
+                            </span>
+                            <span class="small text-muted">
+                                <i class="bi bi-eye me-1" aria-hidden="true"></i>@job.ViewCount lượt xem
+                            </span>
+                            <span class="small text-muted">
+                                <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>Hạn nộp: @job.ExpiresAt.ToString("dd/MM/yyyy")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-meta-grid">
+                    <div class="detail-meta-item">
+                        <div class="detail-meta-icon" aria-hidden="true"><i class="bi bi-briefcase"></i></div>
+                        <div>
+                            <div class="small text-muted">Kinh nghiệm</div>
+                            <div class="fw-semibold small">@job.ExperienceLevel</div>
+                        </div>
+                    </div>
+                    <div class="detail-meta-item">
+                        <div class="detail-meta-icon" aria-hidden="true"><i class="bi bi-clock"></i></div>
+                        <div>
+                            <div class="small text-muted">Hình thức</div>
+                            <div class="fw-semibold small">@job.JobTypeName (@job.WorkMode)</div>
+                        </div>
+                    </div>
+                    <div class="detail-meta-item">
+                        <div class="detail-meta-icon" aria-hidden="true"><i class="bi bi-mortarboard"></i></div>
+                        <div>
+                            <div class="small text-muted">Học vấn &amp; Số lượng</div>
+                            <div class="fw-semibold small">@job.EducationLevel · @job.Headcount người</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
+                    @if (Model.IsExpired)
+                    {
+                        <button type="button" class="btn btn-secondary" disabled>
+                            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Đã hết hạn ứng tuyển
+                        </button>
+                    }
+                    else
+                    {
+                        <a href="/dang-nhap?ReturnUrl=@returnUrl" class="btn-brand">
+                            <i class="bi bi-send-fill me-1" aria-hidden="true"></i>Ứng tuyển ngay
+                        </a>
+                    }
+
+                    <button type="button" id="btnCopyJobLink" class="btn-neutral">
+                        <i class="bi bi-share me-1" aria-hidden="true"></i>Sao chép liên kết
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mô tả công việc & Yêu cầu -->
+            <div class="detail-content-card mb-4">
+                <h2 class="detail-section-heading">Mô tả công việc</h2>
+                <div class="sanitized-rich-content mb-4">
+                    @Html.Raw(job.Description)
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(job.Requirements))
+                {
+                    <h2 class="detail-section-heading">Yêu cầu ứng viên</h2>
+                    <div class="sanitized-rich-content mb-4">
+                        @Html.Raw(job.Requirements)
+                    </div>
+                }
+
+                @if (job.Skills.Any())
+                {
+                    <h2 class="detail-section-heading">Kỹ năng yêu cầu</h2>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        @foreach (var sk in job.Skills)
+                        {
+                            <a href="/viec-lam?SkillIds=@sk.SkillId" class="job-tag text-decoration-none">@sk.Name</a>
+                        }
+                    </div>
+                }
+
+                @if (job.Benefits.Any())
+                {
+                    <h2 class="detail-section-heading">Phúc lợi</h2>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        @foreach (var b in job.Benefits)
+                        {
+                            <span class="benefit-pill">
+                                <i class="bi @(string.IsNullOrWhiteSpace(b.Icon) ? "bi-gift" : b.Icon)" aria-hidden="true"></i>
+                                @b.Name
+                            </span>
+                        }
+                    </div>
+                }
+
+                <h2 class="detail-section-heading">Địa điểm làm việc</h2>
+                <p class="mb-0 small">
+                    <i class="bi bi-geo-alt-fill text-danger me-1" aria-hidden="true"></i>
+                    @if (!string.IsNullOrWhiteSpace(job.WorkplaceAddress))
+                    {
+                        <span>@job.WorkplaceName — @job.WorkplaceAddress</span>
+                    }
+                    else
+                    {
+                        <span>Làm việc từ xa (Remote)</span>
+                    }
+                </p>
+            </div>
+
+            <!-- Việc làm tương tự -->
+            @if (Model.SimilarJobs.Any())
+            {
+                <section aria-labelledby="similarJobsHeading">
+                    <h2 class="h5 fw-bold mb-3" id="similarJobsHeading">Việc làm tương tự</h2>
+                    <div class="row g-3">
+                        @foreach (var sim in Model.SimilarJobs)
+                        {
+                            <div class="col-md-6">
+                                <partial name="_JobCard" model="sim" />
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+        </div>
+
+        <!-- Cột thông tin công ty -->
+        <aside class="col-lg-4" aria-label="Thông tin nhà tuyển dụng">
+            <div class="detail-content-card mb-4">
+                <h2 class="h6 fw-bold mb-3">Thông tin công ty</h2>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    @if (!string.IsNullOrWhiteSpace(job.CompanyLogo))
+                    {
+                        <img src="@job.CompanyLogo" alt="Logo @job.CompanyName" class="job-card-company-logo" />
+                    }
+                    else
+                    {
+                        <div class="job-card-company-logo d-flex align-items-center justify-content-center text-muted">
+                            <i class="bi bi-building fs-5" aria-hidden="true"></i>
+                        </div>
+                    }
+                    <div class="min-w-0">
+                        <div class="fw-bold">@job.CompanyName</div>
+                        <div class="small text-muted">Quy mô: @job.CompanySize</div>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(job.CompanyAddress))
+                {
+                    <p class="small text-muted mb-2">
+                        <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>@job.CompanyAddress
+                    </p>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(job.CompanyWebsite))
+                {
+                    <p class="small text-muted mb-3">
+                        <i class="bi bi-globe me-1" aria-hidden="true"></i>
+                        <a href="@job.CompanyWebsite" target="_blank" rel="noopener noreferrer">@job.CompanyWebsite</a>
+                    </p>
+                }
+
+                <a href="/cong-ty/@job.CompanySlug" class="btn-brand-outline btn-sm w-100 justify-content-center">
+                    Xem trang công ty <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                </a>
+            </div>
+        </aside>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/public-search.js" asp-append-version="true"></script>
+}

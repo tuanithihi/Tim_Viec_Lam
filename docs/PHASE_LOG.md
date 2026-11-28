@@ -259,3 +259,48 @@
   - Khung bán kính dùng 110.5 km/độ ở hộp bao thô trước khi tính Haversine (`R = 6371.0` km) để không bỏ sót điểm sát biên; gia hạn `ExpiresAt` cho các tin seed `Published` khi đồng hồ hệ thống vượt quá hạn seed cũ để bảo đảm luôn có ≥ 40 tin công khai mẫu.
 - **Rủi ro / việc để giai đoạn sau**:
   - Giao diện trang danh sách việc làm `/viec-lam`, trang chi tiết `/viec-lam/{slug}-{id}`, bản đồ Leaflet tích hợp `/api/jobs/map` và hộp gợi ý `/api/jobs/suggest` sẽ được triển khai ở Sprint 4B.
+
+## SPRINT 4 · NHÓM 2 (4B) — Quản lý trang công khai (Chức năng 7)
+- **Thời gian hoàn thành**: 2026-11-29 02:08:00
+- **Trạng thái**: PASS
+- **Lệnh đã chạy**:
+  1. `dotnet ef migrations add AddContactTable`: Tạo bảng `tblContact` kèm index `CreatedAt`, `IsRead` và phương thức `Down` rollback.
+  2. `dotnet ef database update`: Áp dụng migration thành công lên SQL Server `.\SQLEXPRESS`.
+  3. `dotnet build TimViecLam.sln`: Build succeeded (0 Warning(s), 0 Error(s)).
+  4. `dotnet test TimViecLam.sln --filter "FullyQualifiedName~Sprint4B" --no-build`: Passed: 13, Failed: 0, Skipped: 0, Total: 13, Duration: 5 s.
+  5. Smoke test HTTP trên ứng dụng chạy thực tế (`http://127.0.0.1:5199`, kết nối SQL Server `.\SQLEXPRESS`):
+     - `GET /` -> 200
+     - `GET /viec-lam` -> 200
+     - `GET /viec-lam/ha-noi` -> 200
+     - `GET /viec-lam/ha-noi/cau-giay` -> 200
+     - `GET /viec/senior-dotnet-core-backend-fpt-1` -> 200
+     - `GET /viec/slug-bi-sai-1` (no redirect) -> 301 -> `http://127.0.0.1:5199/viec/senior-dotnet-core-backend-fpt-1`
+     - `GET /viec/khong-ton-tai-999999` -> 404
+     - `GET /cong-ty` -> 200
+     - `GET /cong-ty/fpt-software` -> 200
+     - `GET /lien-he` -> 200
+     - `GET /blog` -> 200
+     - `GET /blog/bi-quyet-viet-cv-chuan-ats` -> 200
+     - `GET /api/jobs/suggest?q=ke%20toan` -> 200
+- **Danh sách mã AC đã phủ**:
+  - `AC-S4B.1`: Toàn bộ route công khai trả 200 với dữ liệu seed; slug sai + id đúng trả 301 về URL chuẩn; id không tồn tại trả 404.
+  - `AC-S4B.2`: Tin `Pending`/`Rejected`/`Draft` trả 404; tin `Expired` trả 200 kèm biểu ngữ hết hạn và `<meta name="robots" content="noindex, follow" />`.
+  - `AC-S4B.3`: Form lọc khớp tên trường `JobFilterCriteria`; liên kết phân trang giữ lại toàn bộ bộ lọc; chip bộ lọc và liên kết bỏ lọc hoạt động chính xác.
+  - `AC-S4B.4`: Tiêu đề chứa `<script>` được encode; mô tả/yêu cầu chứa `<script>`/`onerror=`/`javascript:` được làm sạch bằng `HtmlSanitizerService` khi hiển thị.
+  - `AC-S4B.5`: Trạng thái rỗng thân thiện khi 0 kết quả; `page=9999` trả 200 không lỗi.
+  - `AC-S4B.6`: `ViewCount` tăng 1 lần cho 2 request cùng session trong 30 phút; tăng lại sau khi tua đồng hồ giả quá 30 phút (`TimeProvider`); bỏ qua bot theo `User-Agent`; cập nhật bằng `ExecuteUpdateAsync`.
+  - `AC-S4B.7`: Trang danh sách 12 thẻ việc tốn ≤ 6 truy vấn SQL (kiểm chứng qua `QueryCounterInterceptor`).
+  - `AC-S4B.8`: Tất cả trang công khai có đúng 1 `<h1>`, `<title>` và `<meta name="description">` duy nhất, `lang="vi"`, `viewport`, ảnh có `alt`, control lọc và liên hệ có `<label for="...">`.
+  - `AC-S4B.9`: Toàn bộ `wwwroot/css/pages/*.css` (`home`, `listing`, `detail`, `company`, `contact`) và các view Sprint 4B không chứa màu hex cứng và có `@media (max-width: 768px)`.
+  - `AC-S4B.10`: Form Liên hệ lưu hợp lệ vào `tblContact`; từ chối thiếu trường, honeypot (`WebsiteUrl`) có giá trị, hoặc vượt rate limit (`contact-policy` -> 429); migration `AddContactTable` có `Up`/`Down` hợp lệ.
+  - `AC-S4B.11`: `/api/jobs/suggest?q=ke toan` trả gợi ý chứa `"Kế toán"`; `q` rỗng trả mảng rỗng.
+  - `AC-S4B.12`: Danh sách và hồ sơ công ty chỉ hiển thị công ty `Approved`; `Suspended`/`Pending` trả 404.
+  - `AC-S4B.13`: Blog trả 404 với bài chưa xuất bản; nội dung độc hại chèn trực tiếp vào DB được làm sạch bằng `HtmlSanitizerService` trước khi hiển thị.
+- **Giả định đã chọn**:
+  - Giữ nguyên hành vi của `IJobSearchService.GetJobDetailAsync` (Sprint 4A trả null cho tin hết hạn) và bổ sung `IPublicPortalService.GetPublicJobDetailPageAsync` cho trang `/viec/{slug}-{id}` để hiển thị tin `Expired` kèm biểu ngữ + `noindex`.
+  - Nút "Ứng tuyển ngay" trên trang chi tiết tạm chuyển hướng `/dang-nhap?ReturnUrl=...` và nút "Bản đồ" trên trang danh sách ở trạng thái vô hiệu hóa chờ Sprint 5 và Sprint 6A.
+  - Policy giới hạn tần suất trang Liên hệ (`contact-policy`) cấu hình 8 yêu cầu/phút/IP.
+- **Rủi ro / việc để giai đoạn sau**:
+  - Bản đồ tương tác Leaflet kết hợp `/api/jobs/map` và tìm theo bán kính trên giao diện sẽ kích hoạt ở Sprint 5.
+  - Luồng ứng tuyển nộp CV và lưu việc làm yêu thích sẽ triển khai ở Sprint 6A.
+  - Trang quản trị soạn/sửa/xóa bài Blog (`tblPost`) và quản lý liên hệ (`tblContact`) sẽ triển khai ở Sprint 7.

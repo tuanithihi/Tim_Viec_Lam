@@ -129,6 +129,22 @@ public static class DisplayHelper
     public static string AvatarUrl(string? avatar, string defaultPath = "/images/avatar-default.svg")
         => string.IsNullOrWhiteSpace(avatar) ? defaultPath : avatar;
 
+    /// <summary>Định dạng chuỗi hiển thị địa điểm làm việc ngắn gọn cho thẻ việc làm.</summary>
+    public static string FormatJobLocation(string? workMode, string? provinceName, string? districtName)
+    {
+        if (string.Equals(workMode, "Remote", StringComparison.OrdinalIgnoreCase) && string.IsNullOrWhiteSpace(provinceName))
+        {
+            return "Làm việc từ xa (Remote)";
+        }
+
+        if (!string.IsNullOrWhiteSpace(districtName) && !string.IsNullOrWhiteSpace(provinceName))
+        {
+            return $"{districtName}, {provinceName}";
+        }
+
+        return !string.IsNullOrWhiteSpace(provinceName) ? provinceName : "Toàn quốc";
+    }
+
     /// <summary>Hiển thị khoảng thời gian đăng tin dạng "x ngày trước".</summary>
     public static string TimeAgo(DateTime? dateTime)
     {

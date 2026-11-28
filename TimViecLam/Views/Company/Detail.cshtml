@@ -1,0 +1,116 @@
+@model TimViecLam.Models.ViewModels.CompanyPublicDetailViewModel
+@{
+    ViewData["Title"] = ViewData["Title"] ?? $"{Model.Name} - TimViecLam";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/company.css" asp-append-version="true" />
+}
+
+<section class="company-banner">
+    <div class="container-xl">
+        <div class="d-flex flex-wrap align-items-center gap-4">
+            @if (!string.IsNullOrWhiteSpace(Model.Logo))
+            {
+                <img src="@Model.Logo" alt="Logo @Model.Name" class="company-profile-logo" />
+            }
+            else
+            {
+                <div class="company-profile-logo d-flex align-items-center justify-content-center text-muted">
+                    <i class="bi bi-building fs-1" aria-hidden="true"></i>
+                </div>
+            }
+
+            <div class="flex-grow-1">
+                <h1 class="company-profile-title">@Model.Name</h1>
+                <div class="d-flex flex-wrap gap-3 small">
+                    <span><i class="bi bi-people me-1" aria-hidden="true"></i>Quy mô: @Model.CompanySize</span>
+                    @if (!string.IsNullOrWhiteSpace(Model.Address))
+                    {
+                        <span><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>@Model.Address</span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.Website))
+                    {
+                        <span>
+                            <i class="bi bi-globe me-1" aria-hidden="true"></i>
+                            <a href="@Model.Website" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-underline">@Model.Website</a>
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container-xl py-4">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card-base p-4 mb-4">
+                <h2 class="h5 fw-bold mb-3">Giới thiệu công ty</h2>
+                @if (!string.IsNullOrWhiteSpace(Model.SanitizedDescription))
+                {
+                    <div class="text-secondary">@Html.Raw(Model.SanitizedDescription)</div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Thông tin giới thiệu đang được doanh nghiệp cập nhật.</p>
+                }
+            </div>
+
+            <section aria-labelledby="companyActiveJobsHeading">
+                <h2 class="h5 fw-bold mb-3" id="companyActiveJobsHeading">
+                    Vị trí đang tuyển (@Model.ActiveJobs.Count)
+                </h2>
+
+                @if (Model.ActiveJobs.Any())
+                {
+                    <div class="row g-3">
+                        @foreach (var job in Model.ActiveJobs)
+                        {
+                            <div class="col-md-6">
+                                <partial name="_JobCard" model="job" />
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <div class="empty-state-icon" aria-hidden="true"><i class="bi bi-briefcase"></i></div>
+                        <p class="empty-state-title">Hiện chưa có vị trí đang tuyển</p>
+                        <p class="empty-state-desc">Bạn có thể tham khảo các vị trí tuyển dụng khác trên TimViecLam.</p>
+                        <a href="/viec-lam" class="btn-brand btn-sm">Khám phá việc làm</a>
+                    </div>
+                }
+            </section>
+        </div>
+
+        <aside class="col-lg-4" aria-label="Địa điểm làm việc của công ty">
+            <div class="card-base p-4">
+                <h2 class="h6 fw-bold mb-3">Địa điểm làm việc (@Model.Workplaces.Count)</h2>
+                @if (Model.Workplaces.Any())
+                {
+                    <div class="d-flex flex-column gap-2">
+                        @foreach (var wp in Model.Workplaces)
+                        {
+                            <div class="workplace-item">
+                                <div class="fw-semibold small">
+                                    @wp.Name
+                                    @if (wp.IsHeadOffice)
+                                    {
+                                        <span class="badge-status badge-status-featured ms-1">Trụ sở</span>
+                                    }
+                                </div>
+                                <div class="small text-muted mt-1">@wp.Address</div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="small text-muted mb-0">Chưa có chi nhánh nào được liệt kê.</p>
+                }
+            </div>
+        </aside>
+    </div>
+</div>

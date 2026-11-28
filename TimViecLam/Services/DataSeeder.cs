@@ -858,11 +858,43 @@ public static class DataSeeder
         }
 
         // ── Posts ─────────────────────────────────────────────────────────────
-        var posts = new (string Title, string Slug, string Summary, string Cat)[]
+        var posts = new (string Title, string Slug, string Summary, string Cat, string ContentHtml)[]
         {
-            ("Bí quyết viết CV chuẩn ATS chinh phục nhà tuyển dụng IT", "bi-quyet-viet-cv-chuan-ats", "Hướng dẫn cấu trúc CV súc tích, tối ưu từ khóa kỹ năng giúp vượt qua vòng lọc hồ sơ tự động.", "Kinh nghiệm ứng tuyển"),
-            ("Top 10 câu hỏi phỏng vấn .NET và ASP.NET Core hay gặp nhất", "top-10-cau-hoi-phong-van-dotnet-core", "Tổng hợp kiến thức trọng tâm về Dependency Injection, Middleware, Async/Await và EF Core.", "Phỏng vấn"),
-            ("Xu hướng mức lương ngành Công nghệ thông tin tại Việt Nam năm 2026", "xu-huong-muc-luong-nganh-cntt-2026", "Báo cáo chi tiết dải lương theo năm kinh nghiệm cho các vị trí Backend, Frontend, Cloud và AI.", "Báo cáo thị trường")
+            (
+                "Bí quyết viết CV chuẩn ATS chinh phục nhà tuyển dụng IT",
+                "bi-quyet-viet-cv-chuan-ats",
+                "Hướng dẫn cấu trúc CV súc tích, tối ưu từ khóa kỹ năng giúp vượt qua vòng lọc hồ sơ tự động.",
+                "Kinh nghiệm ứng tuyển",
+                "<p>Hệ thống lọc hồ sơ tự động (ATS) ngày càng phổ biến tại các doanh nghiệp công nghệ. Để CV không bị loại sớm, ứng viên cần trình bày mạch lạc và ưu tiên từ khóa đúng vị trí ứng tuyển.</p><h2>1. Tối ưu từ khóa chuyên môn</h2><p>Đọc kỹ mô tả công việc (JD) và đưa đúng tên công nghệ như <strong>.NET</strong>, <strong>React</strong>, <strong>SQL Server</strong> vào phần kỹ năng và kinh nghiệm dự án.</p><h2>2. Đo lường thành tựu bằng con số</h2><ul><li>Giảm thời gian tải trang từ 3,2s xuống 1,1s.</li><li>Tối ưu truy vấn SQL giúp giảm 45% CPU database.</li></ul>"
+            ),
+            (
+                "Top 10 câu hỏi phỏng vấn .NET và ASP.NET Core hay gặp nhất",
+                "top-10-cau-hoi-phong-van-dotnet-core",
+                "Tổng hợp kiến thức trọng tâm về Dependency Injection, Middleware, Async/Await và EF Core.",
+                "Phỏng vấn",
+                "<p>Khi phỏng vấn vị trí Backend .NET, nhà tuyển dụng thường kiểm tra nền tảng ASP.NET Core và khả năng tối ưu truy vấn cơ sở dữ liệu.</p><h2>Các chủ đề trọng tâm</h2><ul><li>Vòng đời Service trong Dependency Injection: Transient, Scoped, Singleton.</li><li>Cách hoạt động của Middleware pipeline và bộ lọc trong MVC.</li><li>Phòng tránh lỗi N+1 query trong Entity Framework Core bằng <code>Select</code> và <code>AsNoTracking</code>.</li></ul>"
+            ),
+            (
+                "Xu hướng mức lương ngành Công nghệ thông tin tại Việt Nam năm 2026",
+                "xu-huong-muc-luong-nganh-cntt-2026",
+                "Báo cáo chi tiết dải lương theo năm kinh nghiệm cho các vị trí Backend, Frontend, Cloud và AI.",
+                "Báo cáo thị trường",
+                "<p>Thị trường tuyển dụng IT năm 2026 ghi nhận nhu cầu mạnh ở nhóm kỹ sư có khả năng làm việc với kiến trúc phân tán, Cloud và tích hợp AI vào sản phẩm thực tế.</p><p>Mức lương phổ biến cho ứng viên 2-5 năm kinh nghiệm dao động từ <strong>25 - 45 triệu đồng</strong> tùy chuyên môn và ngoại ngữ.</p>"
+            ),
+            (
+                "Kỹ năng trả lời phỏng vấn tình huống theo mô hình STAR",
+                "ky-nang-tra-loi-phong-van-mo-hinh-star",
+                "Cách kể câu chuyện kinh nghiệm thuyết phục bằng 4 bước: Situation, Task, Action, Result.",
+                "Phỏng vấn",
+                "<p>Mô hình <strong>STAR</strong> giúp ứng viên trình bày kinh nghiệm giải quyết sự cố hoặc dẫn dắt dự án một cách có cấu trúc và thuyết phục.</p><ul><li><strong>Situation:</strong> Bối cảnh dự án hoặc vấn đề gặp phải.</li><li><strong>Task:</strong> Nhiệm vụ và mục tiêu bạn đảm nhận.</li><li><strong>Action:</strong> Hành động cụ thể bạn đã thực hiện.</li><li><strong>Result:</strong> Kết quả đo lường được.</li></ul>"
+            ),
+            (
+                "Lộ trình phát triển sự nghiệp từ Junior lên Tech Lead trong 5 năm",
+                "lo-trinh-phat-trien-tu-junior-len-tech-lead",
+                "Những năng lực kỹ thuật và kỹ năng mềm cần bồi dưỡng qua từng giai đoạn phát triển nghề nghiệp.",
+                "Phát triển sự nghiệp",
+                "<p>Bước chuyển từ lập trình viên thuần túy sang vai trò dẫn dắt kỹ thuật đòi hỏi tư duy hệ thống, khả năng giao tiếp liên phòng ban và tinh thần hỗ trợ đồng đội.</p><p>Hãy bắt đầu từ việc viết code sạch, tham gia review kỹ lưỡng và chủ động đề xuất giải pháp cải thiện quy trình làm việc của nhóm.</p>"
+            )
         };
 
         foreach (var p in posts)
@@ -876,10 +908,12 @@ public static class DataSeeder
                     Slug = p.Slug,
                     Summary = p.Summary,
                     Category = p.Cat,
-                    Content = $"<p>{p.Summary}</p><p>Chi tiết bài viết đang được cập nhật...</p>",
+                    Content = p.ContentHtml,
                     IsPublished = true,
                     PublishedAt = DateTime.Now.AddDays(-3),
                     ViewCount = 120,
+                    MetaTitle = p.Title,
+                    MetaDescription = p.Summary,
                     CreatedAt = DateTime.Now
                 });
             }

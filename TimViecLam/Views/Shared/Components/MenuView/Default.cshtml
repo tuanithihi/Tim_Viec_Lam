@@ -29,8 +29,8 @@
                        aria-current="@(IsActive("/cong-ty") ? "page" : null)">Công ty</a>
                 </li>
                 <li role="listitem">
-                    <span class="nav-link text-muted" title="Sắp ra mắt"
-                          aria-disabled="true" style="cursor:default; opacity:.55;">Blog</span>
+                    <a href="/blog" class="nav-link @(IsActive("/blog") ? "active" : "")"
+                       aria-current="@(IsActive("/blog") ? "page" : null)">Blog</a>
                 </li>
                 <li role="listitem">
                     <a href="/lien-he" class="nav-link @(IsActive("/lien-he") ? "active" : "")"
@@ -152,9 +152,9 @@
                     </a>
                 </li>
                 <li role="listitem">
-                    <span class="nav-link py-2 px-2 text-muted" style="font-size:var(--text-sm); cursor:default; opacity:.55;" title="Sắp ra mắt">
-                        <i class="bi bi-newspaper me-2" aria-hidden="true"></i>Blog <small class="badge bg-secondary ms-1" style="font-size:.6rem;">Sắp ra mắt</small>
-                    </span>
+                    <a href="/blog" class="nav-link py-2 px-2" style="font-size:var(--text-sm);">
+                        <i class="bi bi-newspaper me-2" aria-hidden="true"></i>Blog
+                    </a>
                 </li>
                 <li role="listitem">
                     <a href="/lien-he" class="nav-link py-2 px-2" style="font-size:var(--text-sm);">

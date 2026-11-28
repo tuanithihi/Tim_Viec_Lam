@@ -1,66 +1,107 @@
+@model TimViecLam.Models.ViewModels.ContactInputModel
 @{
-    ViewData["Title"] = "Liên hệ & Hỗ trợ";
+    ViewData["Title"] = ViewData["Title"] ?? "Liên hệ & Hỗ trợ - TimViecLam";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/contact.css" asp-append-version="true" />
 }
 
 <div class="container-xl py-5">
     <div class="row justify-content-center">
-        <div class="col-lg-7">
-            <h1 class="fw-bold mb-2">Liên hệ &amp; Hỗ trợ</h1>
-            <p class="text-muted mb-5">Chúng tôi luôn sẵn sàng lắng nghe và hỗ trợ bạn nhanh nhất có thể.</p>
+        <div class="col-lg-9">
+            <div class="text-center mb-5">
+                <h1 class="fw-bold mb-2">Liên hệ &amp; Hỗ trợ</h1>
+                <p class="text-muted mb-0">Chúng tôi luôn sẵn sàng lắng nghe và phản hồi bạn nhanh nhất có thể.</p>
+            </div>
 
-            <div class="row gy-4 mb-5">
-                <div class="col-md-4 text-center">
-                    <div class="mb-2" style="font-size:2rem; color:var(--brand-primary);">
-                        <i class="bi bi-telephone-fill"></i>
+            <div class="row g-3 mb-5">
+                <div class="col-md-4">
+                    <div class="contact-info-card">
+                        <div class="contact-icon-circle" aria-hidden="true">
+                            <i class="bi bi-telephone-fill"></i>
+                        </div>
+                        <h2 class="h6 fw-bold">Hotline hỗ trợ</h2>
+                        <p class="text-muted small mb-0">1900 8888<br>Thứ 2 – Thứ 6, 8:00–17:30</p>
                     </div>
-                    <h2 class="h6 fw-bold">Hotline</h2>
-                    <p class="text-muted small">1900 8888<br><span class="text-muted" style="font-size:.75rem;">Thứ 2 – Thứ 6, 8:00–17:30</span></p>
                 </div>
-                <div class="col-md-4 text-center">
-                    <div class="mb-2" style="font-size:2rem; color:var(--brand-primary);">
-                        <i class="bi bi-envelope-fill"></i>
+                <div class="col-md-4">
+                    <div class="contact-info-card">
+                        <div class="contact-icon-circle" aria-hidden="true">
+                            <i class="bi bi-envelope-fill"></i>
+                        </div>
+                        <h2 class="h6 fw-bold">Email</h2>
+                        <p class="text-muted small mb-0">
+                            <a href="mailto:support@timviecLam.vn" class="text-decoration-none">support@timviecLam.vn</a>
+                        </p>
                     </div>
-                    <h2 class="h6 fw-bold">Email hỗ trợ</h2>
-                    <p class="text-muted small">
-                        <a href="mailto:support@timviecLam.vn" class="text-decoration-none">support@timviecLam.vn</a>
-                    </p>
                 </div>
-                <div class="col-md-4 text-center">
-                    <div class="mb-2" style="font-size:2rem; color:var(--brand-primary);">
-                        <i class="bi bi-geo-alt-fill"></i>
+                <div class="col-md-4">
+                    <div class="contact-info-card">
+                        <div class="contact-icon-circle" aria-hidden="true">
+                            <i class="bi bi-geo-alt-fill"></i>
+                        </div>
+                        <h2 class="h6 fw-bold">Văn phòng</h2>
+                        <p class="text-muted small mb-0">Toàn quốc, Việt Nam</p>
                     </div>
-                    <h2 class="h6 fw-bold">Địa chỉ</h2>
-                    <p class="text-muted small">Toàn quốc, Việt Nam</p>
                 </div>
             </div>
 
-            <div class="card border-0 shadow-sm">
-                <div class="card-body p-4">
-                    <h2 class="h5 fw-bold mb-4">Gửi câu hỏi cho chúng tôi</h2>
-                    <form>
-                        <div class="mb-3">
-                            <label for="contactName" class="form-label fw-semibold">Họ và tên</label>
-                            <input type="text" id="contactName" class="form-control" placeholder="Nguyễn Văn A">
+            <div class="card-base p-4 p-md-5">
+                <h2 class="h5 fw-bold mb-4">Gửi tin nhắn cho chúng tôi</h2>
+
+                <form method="post" action="/lien-he" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <!-- Honeypot chống spam bot -->
+                    <div class="hp-field-hidden" aria-hidden="true">
+                        <label for="WebsiteUrl">Website</label>
+                        <input asp-for="WebsiteUrl" id="WebsiteUrl" tabindex="-1" autocomplete="off" />
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="FullName" class="form-label"></label>
+                            <input asp-for="FullName" class="form-control" placeholder="Nguyễn Văn A" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
                         </div>
-                        <div class="mb-3">
-                            <label for="contactEmail" class="form-label fw-semibold">Email</label>
-                            <input type="email" id="contactEmail" class="form-control" placeholder="email@domain.com">
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" placeholder="email@domain.com" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
                         </div>
-                        <div class="mb-3">
-                            <label for="contactMessage" class="form-label fw-semibold">Nội dung</label>
-                            <textarea id="contactMessage" class="form-control" rows="4" placeholder="Nội dung câu hỏi hoặc phản hồi..."></textarea>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label"></label>
+                            <input asp-for="Phone" class="form-control" placeholder="0901234567 (không bắt buộc)" />
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
                         </div>
-                        <button type="button" class="btn btn-danger px-4" disabled>
-                            <i class="bi bi-send me-1"></i>Gửi (Sắp ra mắt)
+                        <div class="col-md-6">
+                            <label asp-for="Subject" class="form-label"></label>
+                            <input asp-for="Subject" class="form-control" placeholder="Hỗ trợ tài khoản / Góp ý..." />
+                            <span asp-validation-for="Subject" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Message" class="form-label"></label>
+                        <textarea asp-for="Message" class="form-control" rows="5" placeholder="Mô tả chi tiết nội dung cần hỗ trợ (tối thiểu 10 ký tự)..."></textarea>
+                        <span asp-validation-for="Message" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn-brand">
+                            <i class="bi bi-send me-1" aria-hidden="true"></i>Gửi liên hệ
                         </button>
-                    </form>
-                </div>
-            </div>
-
-            <div class="mt-4">
-                <a href="/" class="btn btn-outline-secondary btn-sm">
-                    <i class="bi bi-arrow-left me-1"></i>Quay lại trang chủ
-                </a>
+                        <a href="/" class="btn-neutral">
+                            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Về trang chủ
+                        </a>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

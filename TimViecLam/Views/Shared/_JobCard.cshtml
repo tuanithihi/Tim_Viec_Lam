@@ -1,0 +1,72 @@
+@model TimViecLam.Models.ViewModels.JobCardViewModel
+@using TimViecLam.Helpers
+@{
+    var jobUrl = $"/viec/{Model.Slug}-{Model.JobId}";
+    var companyUrl = $"/cong-ty/{Model.CompanySlug}";
+}
+<article class="job-card">
+    <div class="job-card-body">
+        <div>
+            <div class="d-flex align-items-start gap-3 mb-2">
+                <a href="@companyUrl" class="flex-shrink-0" aria-label="Xem hồ sơ @Model.CompanyName">
+                    @if (!string.IsNullOrWhiteSpace(Model.CompanyLogo))
+                    {
+                        <img src="@Model.CompanyLogo" alt="Logo @Model.CompanyName" class="job-card-company-logo" loading="lazy" />
+                    }
+                    else
+                    {
+                        <div class="job-card-company-logo d-flex align-items-center justify-content-center text-muted">
+                            <i class="bi bi-building fs-5" aria-hidden="true"></i>
+                        </div>
+                    }
+                </a>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex align-items-start justify-content-between gap-2">
+                        <h3 class="job-card-title text-truncate-2 mb-1">
+                            <a href="@jobUrl">@Model.Title</a>
+                        </h3>
+                        @if (Model.IsFeatured)
+                        {
+                            <span class="badge-status badge-status-featured flex-shrink-0">Nổi bật</span>
+                        }
+                    </div>
+                    <div class="job-card-company text-truncate">
+                        <a href="@companyUrl" class="text-decoration-none">@Model.CompanyName</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <span class="job-card-salary">@Model.FormattedSalary</span>
+                <span class="job-card-location">
+                    <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                    <span>@Model.LocationDisplay</span>
+                </span>
+            </div>
+
+            <div class="job-card-tags">
+                @if (!string.IsNullOrWhiteSpace(Model.JobTypeName))
+                {
+                    <span class="job-tag">@Model.JobTypeName</span>
+                }
+                <span class="job-tag">@Model.WorkMode</span>
+                @if (Model.DistanceKm.HasValue)
+                {
+                    <span class="job-tag">Cách @Model.DistanceKm.Value km</span>
+                }
+                @foreach (var sk in Model.Skills.Take(3))
+                {
+                    <span class="job-tag">@sk</span>
+                }
+            </div>
+        </div>
+
+        <div class="job-card-footer mt-3">
+            <span>
+                <i class="bi bi-clock me-1" aria-hidden="true"></i>
+                @DisplayHelper.TimeAgo(Model.PublishedAt ?? Model.CreatedAt)
+            </span>
+            <span>Hạn nộp: @Model.ExpiresAt.ToString("dd/MM/yyyy")</span>
+        </div>
+    </div>
+</article>

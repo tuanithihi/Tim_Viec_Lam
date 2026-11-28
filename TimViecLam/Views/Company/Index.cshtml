@@ -1,0 +1,106 @@
+@model TimViecLam.Models.ViewModels.CompanyPublicListViewModel
+@{
+    ViewData["Title"] = ViewData["Title"] ?? "Danh sách Công ty - TimViecLam";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/company.css" asp-append-version="true" />
+}
+
+<div class="container-xl py-4">
+    <div class="mb-4">
+        <h1 class="fw-bold mb-1">Khám phá Nhà tuyển dụng</h1>
+        <p class="text-muted small mb-0">Danh sách các doanh nghiệp đã được xác thực và đang tuyển dụng trên TimViecLam.</p>
+    </div>
+
+    <form method="get" action="/cong-ty" class="card-base p-3 mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label for="companyKeyword" class="form-label">Tên công ty hoặc địa chỉ</label>
+                <input type="text" id="companyKeyword" name="keyword" value="@Model.Keyword" class="form-control" placeholder="Nhập tên công ty..." />
+            </div>
+            <div class="col-md-4">
+                <label for="companyProvinceId" class="form-label">Tỉnh / Thành phố</label>
+                <select id="companyProvinceId" name="provinceId" class="form-select">
+                    <option value="">Tất cả Tỉnh/Thành</option>
+                    @foreach (var p in Model.Provinces)
+                    {
+                        <option value="@p.Id" selected="@(Model.ProvinceId == p.Id ? "selected" : null)">@p.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn-brand flex-grow-1">
+                    <i class="bi bi-search me-1" aria-hidden="true"></i>Tìm kiếm
+                </button>
+                <a href="/cong-ty" class="btn-neutral" title="Đặt lại bộ lọc" aria-label="Đặt lại bộ lọc">
+                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>
+    </form>
+
+    @if (Model.Companies.Items.Any())
+    {
+        <div class="row g-3">
+            @foreach (var comp in Model.Companies.Items)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <article class="company-card">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            @if (!string.IsNullOrWhiteSpace(comp.Logo))
+                            {
+                                <img src="@comp.Logo" alt="Logo @comp.Name" class="company-card-logo" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="company-card-logo d-flex align-items-center justify-content-center text-muted">
+                                    <i class="bi bi-building fs-4" aria-hidden="true"></i>
+                                </div>
+                            }
+                            <div class="min-w-0">
+                                <h2 class="h6 fw-bold mb-1 text-truncate">
+                                    <a href="/cong-ty/@comp.Slug" class="text-decoration-none">@comp.Name</a>
+                                </h2>
+                                <div class="small text-muted">Quy mô: @comp.CompanySize</div>
+                            </div>
+                        </div>
+
+                        <p class="small text-muted flex-grow-1 mb-3">
+                            <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>
+                            @(string.IsNullOrWhiteSpace(comp.Address) ? (comp.ProvinceName ?? "Việt Nam") : comp.Address)
+                        </p>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                            <span class="badge-status badge-status-active">@comp.ActiveJobCount việc đang tuyển</span>
+                            <a href="/cong-ty/@comp.Slug" class="small fw-semibold text-decoration-none">Xem chi tiết →</a>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+
+        @if (Model.Companies.TotalPages > 1)
+        {
+            <nav aria-label="Phân trang danh sách công ty">
+                <ul class="custom-pagination">
+                    @for (int i = 1; i <= Model.Companies.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.Companies.CurrentPage ? "active" : "")">
+                            <a class="page-link" href="/cong-ty?keyword=@Uri.EscapeDataString(Model.Keyword ?? "")&provinceId=@Model.ProvinceId&page=@i">@i</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon" aria-hidden="true"><i class="bi bi-building"></i></div>
+            <h2 class="empty-state-title">Chưa tìm thấy công ty phù hợp</h2>
+            <p class="empty-state-desc">Vui lòng thử từ khóa hoặc khu vực khác.</p>
+            <a href="/cong-ty" class="btn-brand btn-sm">Xem tất cả công ty</a>
+        </div>
+    }
+</div>

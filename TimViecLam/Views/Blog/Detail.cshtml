@@ -1,0 +1,73 @@
+@model TimViecLam.Models.ViewModels.BlogDetailViewModel
+@{
+    ViewData["Title"] = ViewData["Title"] ?? $"{Model.Title} | Blog TimViecLam";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/contact.css" asp-append-version="true" />
+}
+
+<div class="container-xl py-4">
+    <nav class="breadcrumb-wrap pt-0 pb-3" aria-label="Breadcrumb">
+        <ol class="breadcrumb-list">
+            <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+            <li class="breadcrumb-separator" aria-hidden="true">/</li>
+            <li class="breadcrumb-item"><a href="/blog">Blog</a></li>
+            <li class="breadcrumb-separator" aria-hidden="true">/</li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <article class="blog-article-card mb-5">
+                @if (!string.IsNullOrWhiteSpace(Model.Category))
+                {
+                    <span class="badge-status badge-status-featured mb-3">@Model.Category</span>
+                }
+
+                <h1 class="fw-bold mb-3">@Model.Title</h1>
+
+                <div class="d-flex flex-wrap gap-3 small text-muted pb-3 mb-4 border-bottom">
+                    <span><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>@(Model.PublishedAt?.ToString("dd/MM/yyyy"))</span>
+                    <span><i class="bi bi-eye me-1" aria-hidden="true"></i>@Model.ViewCount lượt xem</span>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ThumbnailImage))
+                {
+                    <img src="@Model.ThumbnailImage" alt="@Model.Title" class="img-fluid rounded mb-4" />
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.Summary))
+                {
+                    <p class="lead fs-6 text-muted mb-4">@Model.Summary</p>
+                }
+
+                <div class="blog-article-content">
+                    @Html.Raw(Model.SanitizedContent)
+                </div>
+            </article>
+
+            @if (Model.RelatedPosts.Any())
+            {
+                <section aria-labelledby="relatedPostsHeading">
+                    <h2 class="h5 fw-bold mb-3" id="relatedPostsHeading">Bài viết liên quan</h2>
+                    <div class="row g-3">
+                        @foreach (var rel in Model.RelatedPosts)
+                        {
+                            <div class="col-md-4">
+                                <article class="card-base p-3 h-100 d-flex flex-column">
+                                    <h3 class="h6 fw-bold mb-2">
+                                        <a href="/blog/@rel.Slug" class="text-decoration-none">@rel.Title</a>
+                                    </h3>
+                                    <p class="small text-muted flex-grow-1 mb-2">@rel.Summary</p>
+                                    <a href="/blog/@rel.Slug" class="small fw-semibold text-decoration-none">Đọc tiếp →</a>
+                                </article>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+        </div>
+    </div>
+</div>

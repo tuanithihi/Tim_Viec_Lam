@@ -1,71 +1,72 @@
+@model TimViecLam.Models.ViewModels.HomeIndexViewModel
 @{
-    ViewData["Title"] = "TimViecLam - Tìm Việc Làm Nhanh, Lương Cao";
-    ViewData["Description"] = "Tìm kiếm việc làm phù hợp theo vị trí công việc, địa điểm, mức lương, ngành nghề. Hàng nghìn tin tuyển dụng mới mỗi ngày.";
+    ViewData["Title"] = ViewData["Title"] ?? "TimViecLam - Tìm Việc Làm Nhanh, Lương Cao";
 }
 
-<link rel="stylesheet" href="~/css/pages/home.css" asp-append-version="true" />
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/home.css" asp-append-version="true" />
+}
 
 <!-- Hero Search Section -->
 <section class="hero-section" aria-labelledby="heroTitle">
-    <div class="container-xl position-relative" style="z-index:1;">
+    <div class="container-xl position-relative">
         <div class="row justify-content-center">
-            <div class="col-lg-8 text-center">
+            <div class="col-lg-9 text-center">
                 <h1 class="hero-title" id="heroTitle">
-                    Tìm Việc Làm Phù Hợp<br>
-                    <span style="opacity:0.9;">Lương Cao, Môi Trường Tốt</span>
+                    Tìm Việc Làm Phù Hợp — Lương Cao, Môi Trường Tốt
                 </h1>
                 <p class="hero-subtitle">
-                    Hơn 50.000 tin tuyển dụng từ 10.000+ nhà tuyển dụng uy tín toàn quốc
+                    Kết nối ứng viên với hàng nghìn cơ hội việc làm từ các nhà tuyển dụng uy tín toàn quốc
                 </p>
 
-                <!-- Search Box -->
-                <div class="search-box" role="search" aria-label="Tìm kiếm việc làm">
-                    <div class="d-flex align-items-center flex-grow-1 gap-2 px-2">
+                <!-- Search Box 2 trường: Từ khóa có autocomplete + Chọn Tỉnh/Thành -->
+                <form id="heroSearchForm" method="get" action="/viec-lam" class="search-box" role="search" aria-label="Tìm kiếm việc làm">
+                    <div class="search-field-wrap">
                         <i class="bi bi-search text-muted" aria-hidden="true"></i>
-                        <label for="keywordInput" class="visually-hidden">Chức danh, từ khóa, kỹ năng</label>
+                        <label for="heroKeywordInput" class="visually-hidden">Chức danh, từ khóa, kỹ năng</label>
                         <input type="text"
-                               id="keywordInput"
-                               name="q"
-                               class="form-control border-0 shadow-none"
-                               placeholder="Chức danh, từ khóa, kỹ năng..."
+                               id="heroKeywordInput"
+                               name="Keyword"
+                               class="form-control"
+                               placeholder="Chức danh, từ khóa, kỹ năng (.NET, Kế toán...)"
                                autocomplete="off"
-                               aria-label="Nhập từ khóa tìm việc">
+                               aria-label="Nhập từ khóa tìm việc" />
+                        <ul id="heroSuggestList" class="suggest-dropdown d-none" role="listbox" aria-label="Gợi ý từ khóa"></ul>
                     </div>
+
                     <div class="search-divider d-none d-md-block" role="separator"></div>
-                    <div class="d-flex align-items-center flex-grow-1 gap-2 px-2">
+
+                    <div class="search-field-wrap">
                         <i class="bi bi-geo-alt text-muted" aria-hidden="true"></i>
-                        <label for="locationInput" class="visually-hidden">Địa điểm làm việc</label>
-                        <input type="text"
-                               id="locationInput"
-                               name="location"
-                               class="form-control border-0 shadow-none"
-                               placeholder="Tỉnh / Thành phố..."
-                               autocomplete="off"
-                               aria-label="Nhập địa điểm làm việc">
+                        <label for="heroProvinceSelect" class="visually-hidden">Tỉnh / Thành phố</label>
+                        <select id="heroProvinceSelect" name="ProvinceId" class="form-select" aria-label="Chọn Tỉnh hoặc Thành phố">
+                            <option value="">Tất cả địa điểm</option>
+                            @foreach (var p in Model.Provinces)
+                            {
+                                <option value="@p.Id">@p.Name</option>
+                            }
+                        </select>
                     </div>
-                    <button type="button"
-                            id="btnSearch"
-                            class="search-btn"
-                            onclick="performSearch()"
-                            aria-label="Tìm kiếm việc làm ngay">
+
+                    <button type="submit" id="btnHeroSearch" class="search-btn">
                         <i class="bi bi-search" aria-hidden="true"></i>
                         <span>Tìm việc ngay</span>
                     </button>
-                </div>
+                </form>
 
                 <!-- Quick Stats -->
                 <div class="stats-strip justify-content-center mt-4">
                     <div class="stat-item">
                         <i class="bi bi-briefcase-fill" aria-hidden="true"></i>
-                        <span><strong>50.000+</strong> việc làm</span>
+                        <span><strong>@Model.TotalActiveJobs</strong> việc làm đang tuyển</span>
                     </div>
                     <div class="stat-item">
                         <i class="bi bi-building-fill" aria-hidden="true"></i>
-                        <span><strong>10.000+</strong> nhà tuyển dụng</span>
+                        <span><strong>@Model.TotalApprovedCompanies</strong> nhà tuyển dụng uy tín</span>
                     </div>
                     <div class="stat-item">
-                        <i class="bi bi-people-fill" aria-hidden="true"></i>
-                        <span><strong>1 triệu+</strong> ứng viên</span>
+                        <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                        <span><strong>63</strong> tỉnh thành toàn quốc</span>
                     </div>
                 </div>
             </div>
@@ -73,53 +74,198 @@
     </div>
 </section>
 
-<!-- Popular Jobs Section (placeholder) -->
-<section class="py-5" aria-labelledby="popularJobsTitle">
+<!-- Lối tắt theo Ngành nghề -->
+@if (Model.Categories.Any())
+{
+    <section class="py-5" aria-labelledby="categoriesTitle">
+        <div class="container-xl">
+            <div class="section-header">
+                <h2 class="section-title" id="categoriesTitle">Ngành nghề nổi bật</h2>
+                <a href="/viec-lam" class="btn-brand-outline btn btn-sm">
+                    Tất cả việc làm <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                </a>
+            </div>
+            <div class="row g-3">
+                @foreach (var cat in Model.Categories)
+                {
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <a href="/viec-lam?CategoryId=@cat.CategoryId" class="shortcut-card text-decoration-none">
+                            <div class="shortcut-icon" aria-hidden="true">
+                                <i class="bi @(string.IsNullOrWhiteSpace(cat.Icon) ? "bi-briefcase" : cat.Icon)"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="shortcut-name text-truncate">@cat.Name</div>
+                                <div class="shortcut-meta">@cat.JobCount tin đăng</div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Việc làm nổi bật -->
+<section class="py-5 home-section-muted" aria-labelledby="featuredJobsTitle">
     <div class="container-xl">
         <div class="section-header">
-            <h2 class="section-title" id="popularJobsTitle">Việc làm nổi bật</h2>
-            <a href="/viec-lam" class="btn-brand-outline btn btn-sm">
+            <h2 class="section-title" id="featuredJobsTitle">Việc làm nổi bật</h2>
+            <a href="/viec-lam?SortBy=newest" class="btn-brand-outline btn btn-sm">
                 Xem tất cả <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
             </a>
         </div>
-
-        <div class="empty-state">
-            <div class="empty-state-icon" aria-hidden="true">
-                <i class="bi bi-briefcase"></i>
+        @if (Model.FeaturedJobs.Any())
+        {
+            <div class="row g-3">
+                @foreach (var job in Model.FeaturedJobs)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <partial name="_JobCard" model="job" />
+                    </div>
+                }
             </div>
-            <p class="empty-state-title">Chưa có tin tuyển dụng</p>
-            <p class="empty-state-desc">
-                Dữ liệu việc làm sẽ được bổ sung ở các giai đoạn sau.
-                Hãy đăng ký để nhận thông báo sớm nhất!
-            </p>
-            <a href="/dang-ky" class="btn-brand btn btn-sm" id="btnRegisterHero">
-                <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Đăng ký ngay
-            </a>
-        </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="empty-state-icon" aria-hidden="true"><i class="bi bi-briefcase"></i></div>
+                <p class="empty-state-title">Chưa có tin tuyển dụng nổi bật</p>
+                <p class="empty-state-desc">Hãy khám phá thêm các cơ hội nghề nghiệp mới nhất.</p>
+                <a href="/viec-lam" class="btn-brand btn btn-sm">Tìm việc ngay</a>
+            </div>
+        }
     </div>
 </section>
 
-@section Scripts {
-<script>
-    function performSearch() {
-        var keyword = document.getElementById('keywordInput').value.trim();
-        var location = document.getElementById('locationInput').value.trim();
-        var url = '/viec-lam';
-        var params = [];
-        if (keyword) params.push('q=' + encodeURIComponent(keyword));
-        if (location) params.push('dia-diem=' + encodeURIComponent(location));
-        if (params.length > 0) url += '?' + params.join('&');
-        window.location.href = url;
-    }
-
-    // Enter to search
-    ['keywordInput', 'locationInput'].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) {
-            el.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter') performSearch();
-            });
+<!-- Việc làm mới nhất -->
+<section class="py-5" aria-labelledby="recentJobsTitle">
+    <div class="container-xl">
+        <div class="section-header">
+            <h2 class="section-title" id="recentJobsTitle">Việc làm mới nhất</h2>
+            <a href="/viec-lam?SortBy=newest" class="btn-brand-outline btn btn-sm">
+                Xem thêm <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+            </a>
+        </div>
+        @if (Model.RecentJobs.Any())
+        {
+            <div class="row g-3">
+                @foreach (var job in Model.RecentJobs)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <partial name="_JobCard" model="job" />
+                    </div>
+                }
+            </div>
         }
-    });
-</script>
+    </div>
+</section>
+
+<!-- Tỉnh / Thành phố phổ biến & Công ty nổi bật -->
+<section class="py-5 home-section-muted" aria-labelledby="popularProvincesTitle">
+    <div class="container-xl">
+        @if (Model.PopularProvinces.Any())
+        {
+            <div class="mb-5">
+                <div class="section-header">
+                    <h2 class="section-title" id="popularProvincesTitle">Tìm việc theo Tỉnh/Thành phố</h2>
+                    <a href="/viec-lam" class="btn-brand-outline btn btn-sm">Khám phá địa điểm</a>
+                </div>
+                <div class="row g-3">
+                    @foreach (var prov in Model.PopularProvinces)
+                    {
+                        <div class="col-6 col-md-4 col-lg-2">
+                            <a href="/viec-lam/@prov.Slug" class="shortcut-card flex-column text-center text-decoration-none">
+                                <div class="shortcut-icon" aria-hidden="true">
+                                    <i class="bi bi-geo-alt-fill"></i>
+                                </div>
+                                <div>
+                                    <div class="shortcut-name">@prov.Name</div>
+                                    <div class="shortcut-meta">@prov.JobCount việc làm</div>
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (Model.FeaturedCompanies.Any())
+        {
+            <div>
+                <div class="section-header">
+                    <h2 class="section-title" id="featuredCompaniesTitle">Nhà tuyển dụng hàng đầu</h2>
+                    <a href="/cong-ty" class="btn-brand-outline btn btn-sm">
+                        Tất cả công ty <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                    </a>
+                </div>
+                <div class="row g-3">
+                    @foreach (var comp in Model.FeaturedCompanies)
+                    {
+                        <div class="col-md-6 col-lg-4">
+                            <a href="/cong-ty/@comp.Slug" class="shortcut-card text-decoration-none">
+                                @if (!string.IsNullOrWhiteSpace(comp.Logo))
+                                {
+                                    <img src="@comp.Logo" alt="Logo @comp.Name" class="job-card-company-logo" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <div class="shortcut-icon" aria-hidden="true"><i class="bi bi-building"></i></div>
+                                }
+                                <div class="min-w-0 flex-grow-1">
+                                    <div class="shortcut-name text-truncate">@comp.Name</div>
+                                    <div class="shortcut-meta">
+                                        @comp.ActiveJobCount việc đang tuyển
+                                        @if (!string.IsNullOrWhiteSpace(comp.ProvinceName))
+                                        {
+                                            <span> · @comp.ProvinceName</span>
+                                        }
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- 3 bài Blog mới nhất -->
+@if (Model.LatestPosts.Any())
+{
+    <section class="py-5" aria-labelledby="latestBlogTitle">
+        <div class="container-xl">
+            <div class="section-header">
+                <h2 class="section-title" id="latestBlogTitle">Cẩm nang nghề nghiệp</h2>
+                <a href="/blog" class="btn-brand-outline btn btn-sm">
+                    Đọc thêm bài viết <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                </a>
+            </div>
+            <div class="row g-4">
+                @foreach (var post in Model.LatestPosts)
+                {
+                    <div class="col-md-4">
+                        <article class="card-base h-100 p-4 d-flex flex-column">
+                            @if (!string.IsNullOrWhiteSpace(post.Category))
+                            {
+                                <span class="badge-status badge-status-featured align-self-start mb-2">@post.Category</span>
+                            }
+                            <h3 class="h6 fw-bold mb-2">
+                                <a href="/blog/@post.Slug" class="text-decoration-none">@post.Title</a>
+                            </h3>
+                            <p class="small text-muted flex-grow-1 mb-3">@post.Summary</p>
+                            <div class="d-flex justify-content-between align-items-center small text-muted pt-2 border-top">
+                                <span>@(post.PublishedAt?.ToString("dd/MM/yyyy"))</span>
+                                <a href="/blog/@post.Slug" class="fw-semibold text-decoration-none">Đọc tiếp →</a>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script src="~/js/public-search.js" asp-append-version="true"></script>
 }

@@ -35,6 +35,7 @@ public class DataContext : DbContext
     public DbSet<tblPost> Posts { get; set; } = null!;
     public DbSet<tblMenu> Menus { get; set; } = null!;
     public DbSet<tblAuditLog> AuditLogs { get; set; } = null!;
+    public DbSet<tblContact> Contacts { get; set; } = null!;
 
     // ═══════════════════════════════════════════════════════════════
     //  OnModelCreating  ─  Cấu hình quan hệ, index, chuyển đổi SQLite
@@ -328,6 +329,13 @@ public class DataContext : DbContext
                   .WithMany(u => u.AuditLogs)
                   .HasForeignKey(al => al.UserId)
                   .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // ── tblContact ──────────────────────────────────────────────────────────
+        modelBuilder.Entity<tblContact>(entity =>
+        {
+            entity.HasIndex(c => c.CreatedAt);
+            entity.HasIndex(c => c.IsRead);
         });
     }
 }

@@ -108,6 +108,16 @@ builder.Services.AddRateLimiter(options =>
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             }));
+    options.AddPolicy("contact-policy", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                AutoReplenishment = true,
+                PermitLimit = 8,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
 });
 
 // ── Cache (Dùng cho danh mục ít thay đổi) ────────────────────────────
@@ -145,9 +155,11 @@ builder.Services.AddScoped<ICompanyService, CompanyService>();
 builder.Services.AddScoped<IWorkplaceService, WorkplaceService>();
 builder.Services.AddSingleton<IHtmlSanitizerService, HtmlSanitizerService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IJobManagementService, JobManagementService>();
 builder.Services.AddScoped<IJobModerationService, JobModerationService>();
 builder.Services.AddScoped<IJobSearchService, JobSearchService>();
+builder.Services.AddScoped<IPublicPortalService, PublicPortalService>();
 
 var app = builder.Build();
 
@@ -277,11 +289,26 @@ app.MapControllerRoute(
     pattern: "dat-lai-mat-khau",
     defaults: new { controller = "Account", action = "ResetPassword" });
 
-// ── Friendly Routes Cho Việc Làm & Doanh Nghiệp ────────────────────────
+// ── Friendly Routes Cho Việc Làm, Doanh Nghiệp & Blog ─────────────────
 app.MapControllerRoute(
-    name:    "viec_lam_detail",
+    name:    "viec_detail",
+    pattern: "viec/{slug}-{id:int}",
+    defaults: new { controller = "Job", action = "Detail" });
+
+app.MapControllerRoute(
+    name:    "viec_lam_detail_legacy",
     pattern: "viec-lam/{slug}-{id:int}",
     defaults: new { controller = "Job", action = "Detail" });
+
+app.MapControllerRoute(
+    name:    "viec_lam_district",
+    pattern: "viec-lam/{tinh}/{quan}",
+    defaults: new { controller = "Job", action = "Index" });
+
+app.MapControllerRoute(
+    name:    "viec_lam_province",
+    pattern: "viec-lam/{tinh}",
+    defaults: new { controller = "Job", action = "Index" });
 
 app.MapControllerRoute(
     name:    "viec_lam_list",
@@ -290,13 +317,23 @@ app.MapControllerRoute(
 
 app.MapControllerRoute(
     name:    "cong_ty_detail",
-    pattern: "cong-ty/{slug}-{id:int}",
+    pattern: "cong-ty/{slug}",
     defaults: new { controller = "Company", action = "Detail" });
 
 app.MapControllerRoute(
     name:    "cong_ty_list",
     pattern: "cong-ty",
     defaults: new { controller = "Company", action = "Index" });
+
+app.MapControllerRoute(
+    name:    "blog_detail",
+    pattern: "blog/{slug}",
+    defaults: new { controller = "Blog", action = "Detail" });
+
+app.MapControllerRoute(
+    name:    "blog_list",
+    pattern: "blog",
+    defaults: new { controller = "Blog", action = "Index" });
 
 app.MapControllerRoute(
     name:    "chinh_sach_bao_mat",

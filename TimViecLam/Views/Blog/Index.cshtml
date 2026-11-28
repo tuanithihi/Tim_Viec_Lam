@@ -1,0 +1,102 @@
+@model TimViecLam.Models.ViewModels.BlogListViewModel
+@{
+    ViewData["Title"] = ViewData["Title"] ?? "Cẩm nang nghề nghiệp - TimViecLam";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/contact.css" asp-append-version="true" />
+}
+
+<div class="container-xl py-4">
+    <div class="mb-4">
+        <h1 class="fw-bold mb-1">Cẩm nang nghề nghiệp &amp; Blog</h1>
+        <p class="text-muted small mb-0">Kiến thức viết CV, mẹo phỏng vấn và xu hướng tuyển dụng mới nhất.</p>
+    </div>
+
+    <form method="get" action="/blog" class="card-base p-3 mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label for="blogKeyword" class="form-label">Tìm kiếm bài viết</label>
+                <input type="text" id="blogKeyword" name="keyword" value="@Model.Keyword" class="form-control" placeholder="Nhập từ khóa bài viết..." />
+            </div>
+            <div class="col-md-4">
+                <label for="blogCategory" class="form-label">Chuyên mục</label>
+                <select id="blogCategory" name="category" class="form-select">
+                    <option value="">Tất cả chuyên mục</option>
+                    @foreach (var cat in Model.AvailableCategories)
+                    {
+                        <option value="@cat" selected="@(Model.Category == cat ? "selected" : null)">@cat</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn-brand flex-grow-1">
+                    <i class="bi bi-search me-1" aria-hidden="true"></i>Tìm kiếm
+                </button>
+                <a href="/blog" class="btn-neutral" aria-label="Đặt lại bộ lọc">
+                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>
+    </form>
+
+    @if (Model.Posts.Items.Any())
+    {
+        <div class="row g-4">
+            @foreach (var post in Model.Posts.Items)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <article class="blog-card">
+                        <div class="blog-card-thumb">
+                            @if (!string.IsNullOrWhiteSpace(post.ThumbnailImage))
+                            {
+                                <img src="@post.ThumbnailImage" alt="@post.Title" loading="lazy" />
+                            }
+                            else
+                            {
+                                <i class="bi bi-journal-richtext" aria-hidden="true"></i>
+                            }
+                        </div>
+                        <div class="p-4 d-flex flex-column flex-grow-1">
+                            @if (!string.IsNullOrWhiteSpace(post.Category))
+                            {
+                                <span class="badge-status badge-status-featured align-self-start mb-2">@post.Category</span>
+                            }
+                            <h2 class="h6 fw-bold mb-2">
+                                <a href="/blog/@post.Slug" class="text-decoration-none">@post.Title</a>
+                            </h2>
+                            <p class="small text-muted flex-grow-1 mb-3">@post.Summary</p>
+                            <div class="d-flex justify-content-between align-items-center small text-muted pt-2 border-top">
+                                <span>@(post.PublishedAt?.ToString("dd/MM/yyyy"))</span>
+                                <a href="/blog/@post.Slug" class="fw-semibold text-decoration-none">Đọc bài viết →</a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+
+        @if (Model.Posts.TotalPages > 1)
+        {
+            <nav aria-label="Phân trang bài viết blog">
+                <ul class="custom-pagination">
+                    @for (int i = 1; i <= Model.Posts.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.Posts.CurrentPage ? "active" : "")">
+                            <a class="page-link" href="/blog?keyword=@Uri.EscapeDataString(Model.Keyword ?? "")&category=@Uri.EscapeDataString(Model.Category ?? "")&page=@i">@i</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon" aria-hidden="true"><i class="bi bi-journal-text"></i></div>
+            <h2 class="empty-state-title">Chưa có bài viết phù hợp</h2>
+            <p class="empty-state-desc">Vui lòng thử từ khóa hoặc chuyên mục khác.</p>
+            <a href="/blog" class="btn-brand btn-sm">Xem tất cả bài viết</a>
+        </div>
+    }
+</div>

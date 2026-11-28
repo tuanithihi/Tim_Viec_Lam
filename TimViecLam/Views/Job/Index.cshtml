@@ -1,0 +1,567 @@
+@model TimViecLam.Models.ViewModels.JobSearchResultViewModel
+@using System.Text
+@using TimViecLam.Models.ViewModels
+@{
+    var c = Model.Criteria;
+    string headingTitle = ViewData["HeadingTitle"] as string ?? "Tìm việc làm";
+    bool isListMode = string.Equals(c.ViewMode, "list", StringComparison.OrdinalIgnoreCase);
+
+    string BuildQueryUrl(
+        int? targetPage = null,
+        string? dropField = null,
+        int? dropSkillId = null)
+    {
+        var pairs = new List<string>();
+        void AddParam(string key, string? val)
+        {
+            if (!string.IsNullOrWhiteSpace(val))
+            {
+                pairs.Add($"{Uri.EscapeDataString(key)}={Uri.EscapeDataString(val)}");
+            }
+        }
+
+        if (dropField != "Keyword") AddParam("Keyword", c.Keyword);
+        if (dropField != "Province")
+        {
+            if (c.ProvinceId.HasValue) AddParam("ProvinceId", c.ProvinceId.Value.ToString());
+            else AddParam("ProvinceSlug", c.ProvinceSlug);
+        }
+        if (dropField != "District" && dropField != "Province")
+        {
+            if (c.DistrictId.HasValue) AddParam("DistrictId", c.DistrictId.Value.ToString());
+            else AddParam("DistrictSlug", c.DistrictSlug);
+        }
+        if (dropField != "Ward" && dropField != "District" && dropField != "Province")
+        {
+            if (c.WardId.HasValue) AddParam("WardId", c.WardId.Value.ToString());
+        }
+        if (dropField != "Category")
+        {
+            if (c.CategoryId.HasValue) AddParam("CategoryId", c.CategoryId.Value.ToString());
+        }
+        if (dropField != "JobType" && c.JobTypeId.HasValue) AddParam("JobTypeId", c.JobTypeId.Value.ToString());
+        if (dropField != "WorkMode") AddParam("WorkMode", c.WorkMode);
+        if (dropField != "ExperienceLevel") AddParam("ExperienceLevel", c.ExperienceLevel);
+        if (dropField != "EducationLevel") AddParam("EducationLevel", c.EducationLevel);
+        if (dropField != "Salary")
+        {
+            if (c.MinSalary.HasValue) AddParam("MinSalary", c.MinSalary.Value.ToString("0"));
+            if (c.MaxSalary.HasValue) AddParam("MaxSalary", c.MaxSalary.Value.ToString("0"));
+            if (c.IncludeNegotiable) AddParam("IncludeNegotiable", "true");
+        }
+        if (dropField != "PostedWithinDays" && c.PostedWithinDays.HasValue)
+        {
+            AddParam("PostedWithinDays", c.PostedWithinDays.Value.ToString());
+        }
+        if (c.SkillIds != null && dropField != "AllSkills")
+        {
+            foreach (var skId in c.SkillIds.Distinct())
+            {
+                if (dropSkillId.HasValue && skId == dropSkillId.Value) continue;
+                AddParam("SkillIds", skId.ToString());
+            }
+            if (c.SkillIds.Any(id => !dropSkillId.HasValue || id != dropSkillId.Value))
+            {
+                AddParam("SkillMatch", c.SkillMatch);
+            }
+        }
+        if (!string.IsNullOrWhiteSpace(c.SortBy) && c.SortBy != "newest") AddParam("SortBy", c.SortBy);
+        if (!string.IsNullOrWhiteSpace(c.ViewMode) && c.ViewMode != "list") AddParam("ViewMode", c.ViewMode);
+        if (c.PageSize != 12) AddParam("PageSize", c.PageSize.ToString());
+        if (targetPage.HasValue && targetPage.Value > 1) AddParam("Page", targetPage.Value.ToString());
+
+        return pairs.Count == 0 ? "/viec-lam" : "/viec-lam?" + string.Join("&", pairs);
+    }
+
+    var selectedCategoryName = c.CategoryId.HasValue
+        ? Model.AvailableCategories.FirstOrDefault(x => x.CategoryId == c.CategoryId.Value)?.Name
+        : null;
+    var selectedJobTypeName = c.JobTypeId.HasValue
+        ? Model.AvailableJobTypes.FirstOrDefault(x => x.JobTypeId == c.JobTypeId.Value)?.Name
+        : null;
+    var selectedSkills = (c.SkillIds != null && c.SkillIds.Any())
+        ? Model.AvailableSkills.Where(s => c.SkillIds.Contains(s.SkillId)).ToList()
+        : new List<SkillViewModel>();
+
+    bool hasAnyFilter = !string.IsNullOrWhiteSpace(c.Keyword)
+        || c.ProvinceId.HasValue || !string.IsNullOrWhiteSpace(c.ProvinceSlug)
+        || c.DistrictId.HasValue || !string.IsNullOrWhiteSpace(c.DistrictSlug)
+        || c.WardId.HasValue
+        || c.CategoryId.HasValue
+        || c.JobTypeId.HasValue
+        || !string.IsNullOrWhiteSpace(c.WorkMode)
+        || !string.IsNullOrWhiteSpace(c.ExperienceLevel)
+        || !string.IsNullOrWhiteSpace(c.EducationLevel)
+        || c.MinSalary.HasValue || c.MaxSalary.HasValue
+        || c.PostedWithinDays.HasValue
+        || selectedSkills.Any();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/listing.css" asp-append-version="true" />
+}
+
+<section class="listing-header">
+    <div class="container-xl">
+        <nav class="breadcrumb-wrap pt-0 pb-2" aria-label="Breadcrumb">
+            <ol class="breadcrumb-list">
+                <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                <li class="breadcrumb-separator" aria-hidden="true">/</li>
+                <li class="breadcrumb-item"><a href="/viec-lam">Việc làm</a></li>
+                @if (!string.IsNullOrWhiteSpace(Model.SelectedProvinceName))
+                {
+                    <li class="breadcrumb-separator" aria-hidden="true">/</li>
+                    <li class="breadcrumb-item"><a href="/viec-lam?ProvinceId=@c.ProvinceId">@Model.SelectedProvinceName</a></li>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.SelectedDistrictName))
+                {
+                    <li class="breadcrumb-separator" aria-hidden="true">/</li>
+                    <li class="breadcrumb-item active" aria-current="page">@Model.SelectedDistrictName</li>
+                }
+            </ol>
+        </nav>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <h1 class="listing-title">@headingTitle</h1>
+                <p class="text-muted small mb-0">
+                    Tìm thấy <strong>@Model.TotalItems</strong> tin tuyển dụng phù hợp
+                </p>
+            </div>
+            <button type="button"
+                    class="btn-brand-outline btn btn-sm d-lg-none"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#filterOffcanvas"
+                    aria-controls="filterOffcanvas">
+                <i class="bi bi-funnel me-1" aria-hidden="true"></i>Bộ lọc tìm kiếm
+            </button>
+        </div>
+    </div>
+</section>
+
+<div class="container-xl py-4">
+    <div class="row g-4">
+        <!-- Cột Bộ lọc (Sidebar trên Desktop >= 992px, Offcanvas trên Mobile/Tablet) -->
+        <aside class="col-lg-3" aria-label="Bộ lọc tìm kiếm việc làm">
+            <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="filterOffcanvas" aria-labelledby="filterOffcanvasLabel">
+                <div class="offcanvas-header border-bottom d-lg-none">
+                    <h2 class="offcanvas-title h6 fw-bold mb-0" id="filterOffcanvasLabel">Bộ lọc tìm kiếm</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#filterOffcanvas" aria-label="Đóng bộ lọc"></button>
+                </div>
+
+                <div class="offcanvas-body p-lg-0">
+                    <form id="jobFilterForm" method="get" action="/viec-lam" class="filter-sidebar-card w-100">
+                        <input type="hidden" id="hiddenSortBy" name="SortBy" value="@c.SortBy" />
+                        <input type="hidden" id="hiddenViewMode" name="ViewMode" value="@c.ViewMode" />
+                        <input type="hidden" id="hiddenProvinceSlug" value="@c.ProvinceSlug" />
+                        <input type="hidden" id="hiddenDistrictSlug" value="@c.DistrictSlug" />
+
+                        <!-- Từ khóa -->
+                        <div class="filter-group">
+                            <div class="filter-group-title">Vị trí / Từ khóa</div>
+                            <div class="suggest-wrapper">
+                                <label for="filterKeyword" class="form-label">Từ khóa công việc</label>
+                                <input type="text"
+                                       id="filterKeyword"
+                                       name="Keyword"
+                                       value="@c.Keyword"
+                                       class="form-control"
+                                       placeholder="Ví dụ: .NET, Kế toán..."
+                                       autocomplete="off" />
+                                <ul id="listingSuggestList" class="suggest-dropdown-listing d-none" role="listbox" aria-label="Gợi ý từ khóa"></ul>
+                            </div>
+                        </div>
+
+                        <!-- Địa điểm phụ thuộc -->
+                        <div class="filter-group">
+                            <div class="filter-group-title">Địa điểm làm việc</div>
+                            <div class="mb-2">
+                                <label for="filterProvinceId" class="form-label">Tỉnh / Thành phố</label>
+                                <select id="filterProvinceId" name="ProvinceId" class="form-select">
+                                    <option value="">Tất cả Tỉnh/Thành</option>
+                                    @foreach (var p in Model.AvailableProvinces)
+                                    {
+                                        <option value="@p.Id" selected="@(c.ProvinceId == p.Id ? "selected" : null)">@p.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label for="filterDistrictId" class="form-label">Quận / Huyện</label>
+                                <select id="filterDistrictId" name="DistrictId" class="form-select">
+                                    <option value="">Tất cả Quận/Huyện</option>
+                                    @foreach (var d in Model.AvailableDistricts)
+                                    {
+                                        <option value="@d.Id" selected="@(c.DistrictId == d.Id ? "selected" : null)">@d.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div>
+                                <label for="filterWardId" class="form-label">Phường / Xã</label>
+                                <select id="filterWardId" name="WardId" class="form-select">
+                                    <option value="">Tất cả Phường/Xã</option>
+                                    @foreach (var w in Model.AvailableWards)
+                                    {
+                                        <option value="@w.Id" selected="@(c.WardId == w.Id ? "selected" : null)">@w.Name</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Ngành nghề & Hình thức -->
+                        <div class="filter-group">
+                            <div class="filter-group-title">Ngành nghề &amp; Hình thức</div>
+                            <div class="mb-2">
+                                <label for="filterCategoryId" class="form-label">Ngành nghề</label>
+                                <select id="filterCategoryId" name="CategoryId" class="form-select">
+                                    <option value="">Tất cả ngành nghề</option>
+                                    @foreach (var cat in Model.AvailableCategories)
+                                    {
+                                        <option value="@cat.CategoryId" selected="@(c.CategoryId == cat.CategoryId ? "selected" : null)">@cat.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label for="filterJobTypeId" class="form-label">Hình thức làm việc</label>
+                                <select id="filterJobTypeId" name="JobTypeId" class="form-select">
+                                    <option value="">Tất cả hình thức</option>
+                                    @foreach (var jt in Model.AvailableJobTypes)
+                                    {
+                                        <option value="@jt.JobTypeId" selected="@(c.JobTypeId == jt.JobTypeId ? "selected" : null)">@jt.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div>
+                                <label for="filterWorkMode" class="form-label">Chế độ làm việc</label>
+                                <select id="filterWorkMode" name="WorkMode" class="form-select">
+                                    <option value="">Tất cả chế độ</option>
+                                    <option value="OnSite" selected="@(c.WorkMode == "OnSite" ? "selected" : null)">Tại văn phòng (OnSite)</option>
+                                    <option value="Hybrid" selected="@(c.WorkMode == "Hybrid" ? "selected" : null)">Linh hoạt (Hybrid)</option>
+                                    <option value="Remote" selected="@(c.WorkMode == "Remote" ? "selected" : null)">Từ xa (Remote)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Kinh nghiệm, Học vấn, Thời gian đăng -->
+                        <div class="filter-group">
+                            <div class="filter-group-title">Yêu cầu &amp; Thời gian</div>
+                            <div class="mb-2">
+                                <label for="filterExperienceLevel" class="form-label">Kinh nghiệm</label>
+                                <select id="filterExperienceLevel" name="ExperienceLevel" class="form-select">
+                                    <option value="">Tất cả mức kinh nghiệm</option>
+                                    @foreach (var exp in new[] { "Không yêu cầu", "Dưới 1 năm", "1-2 năm", "2-5 năm", "Trên 5 năm" })
+                                    {
+                                        <option value="@exp" selected="@(c.ExperienceLevel == exp ? "selected" : null)">@exp</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label for="filterEducationLevel" class="form-label">Trình độ học vấn</label>
+                                <select id="filterEducationLevel" name="EducationLevel" class="form-select">
+                                    <option value="">Tất cả trình độ</option>
+                                    @foreach (var edu in new[] { "Không yêu cầu", "Trung cấp", "Cao đẳng", "Đại học", "Sau đại học" })
+                                    {
+                                        <option value="@edu" selected="@(c.EducationLevel == edu ? "selected" : null)">@edu</option>
+                                    }
+                                </select>
+                            </div>
+                            <div>
+                                <label for="filterPostedWithinDays" class="form-label">Đăng trong vòng</label>
+                                <select id="filterPostedWithinDays" name="PostedWithinDays" class="form-select">
+                                    <option value="">Mọi thời điểm</option>
+                                    <option value="1" selected="@(c.PostedWithinDays == 1 ? "selected" : null)">24 giờ qua</option>
+                                    <option value="3" selected="@(c.PostedWithinDays == 3 ? "selected" : null)">3 ngày qua</option>
+                                    <option value="7" selected="@(c.PostedWithinDays == 7 ? "selected" : null)">7 ngày qua</option>
+                                    <option value="14" selected="@(c.PostedWithinDays == 14 ? "selected" : null)">14 ngày qua</option>
+                                    <option value="30" selected="@(c.PostedWithinDays == 30 ? "selected" : null)">30 ngày qua</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Mức lương -->
+                        <div class="filter-group">
+                            <div class="filter-group-title">Khoảng lương (VNĐ)</div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <label for="filterMinSalary" class="form-label">Từ (VNĐ)</label>
+                                    <input type="number"
+                                           id="filterMinSalary"
+                                           name="MinSalary"
+                                           value="@(c.MinSalary?.ToString("0"))"
+                                           min="0"
+                                           step="1000000"
+                                           class="form-control"
+                                           placeholder="10000000" />
+                                </div>
+                                <div class="col-6">
+                                    <label for="filterMaxSalary" class="form-label">Đến (VNĐ)</label>
+                                    <input type="number"
+                                           id="filterMaxSalary"
+                                           name="MaxSalary"
+                                           value="@(c.MaxSalary?.ToString("0"))"
+                                           min="0"
+                                           step="1000000"
+                                           class="form-control"
+                                           placeholder="30000000" />
+                                </div>
+                            </div>
+                            <div class="form-check">
+                                <input type="checkbox"
+                                       id="filterIncludeNegotiable"
+                                       name="IncludeNegotiable"
+                                       value="true"
+                                       class="form-check-input"
+                                       checked="@(c.IncludeNegotiable ? "checked" : null)" />
+                                <label for="filterIncludeNegotiable" class="form-check-label small">Bao gồm lương thỏa thuận</label>
+                            </div>
+                        </div>
+
+                        <!-- Kỹ năng -->
+                        @if (Model.AvailableSkills.Any())
+                        {
+                            <div class="filter-group">
+                                <div class="filter-group-title">Kỹ năng chuyên môn</div>
+                                <div class="mb-2">
+                                    <label for="filterSkillMatch" class="form-label">Cách khớp kỹ năng</label>
+                                    <select id="filterSkillMatch" name="SkillMatch" class="form-select">
+                                        <option value="all" selected="@(c.SkillMatch != "any" ? "selected" : null)">Khớp tất cả (AND)</option>
+                                        <option value="any" selected="@(c.SkillMatch == "any" ? "selected" : null)">Khớp ít nhất một (OR)</option>
+                                    </select>
+                                </div>
+                                <div class="skill-checkbox-list">
+                                    @foreach (var sk in Model.AvailableSkills)
+                                    {
+                                        bool isChecked = c.SkillIds != null && c.SkillIds.Contains(sk.SkillId);
+                                        <div class="form-check">
+                                            <input type="checkbox"
+                                                   id="skill_@sk.SkillId"
+                                                   name="SkillIds"
+                                                   value="@sk.SkillId"
+                                                   class="form-check-input"
+                                                   checked="@(isChecked ? "checked" : null)" />
+                                            <label for="skill_@sk.SkillId" class="form-check-label small">@sk.Name</label>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <div class="d-grid gap-2 mt-3">
+                            <button type="submit" class="btn-brand">
+                                <i class="bi bi-search me-1" aria-hidden="true"></i>Áp dụng bộ lọc
+                            </button>
+                            <a href="/viec-lam" class="btn-neutral justify-content-center">
+                                <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Xóa bộ lọc
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Cột Kết quả -->
+        <div class="col-lg-9">
+            <!-- Chip bộ lọc đang kích hoạt -->
+            @if (hasAnyFilter)
+            {
+                <div class="active-chips-bar" aria-label="Các bộ lọc đang áp dụng">
+                    @if (!string.IsNullOrWhiteSpace(c.Keyword))
+                    {
+                        <span class="filter-chip">
+                            <span>Từ khóa: @c.Keyword</span>
+                            <a href="@BuildQueryUrl(1, "Keyword")" class="filter-chip-remove" aria-label="Bỏ lọc từ khóa">&times;</a>
+                        </span>
+                    }
+                    @if (c.ProvinceId.HasValue || !string.IsNullOrWhiteSpace(c.ProvinceSlug))
+                    {
+                        <span class="filter-chip">
+                            <span>Tỉnh/Thành: @(Model.SelectedProvinceName ?? c.ProvinceSlug)</span>
+                            <a href="@BuildQueryUrl(1, "Province")" class="filter-chip-remove" aria-label="Bỏ lọc tỉnh thành">&times;</a>
+                        </span>
+                    }
+                    @if (c.DistrictId.HasValue || !string.IsNullOrWhiteSpace(c.DistrictSlug))
+                    {
+                        <span class="filter-chip">
+                            <span>Quận/Huyện: @(Model.SelectedDistrictName ?? c.DistrictSlug)</span>
+                            <a href="@BuildQueryUrl(1, "District")" class="filter-chip-remove" aria-label="Bỏ lọc quận huyện">&times;</a>
+                        </span>
+                    }
+                    @if (c.WardId.HasValue)
+                    {
+                        <span class="filter-chip">
+                            <span>Phường/Xã</span>
+                            <a href="@BuildQueryUrl(1, "Ward")" class="filter-chip-remove" aria-label="Bỏ lọc phường xã">&times;</a>
+                        </span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(selectedCategoryName))
+                    {
+                        <span class="filter-chip">
+                            <span>Ngành: @selectedCategoryName</span>
+                            <a href="@BuildQueryUrl(1, "Category")" class="filter-chip-remove" aria-label="Bỏ lọc ngành nghề">&times;</a>
+                        </span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(selectedJobTypeName))
+                    {
+                        <span class="filter-chip">
+                            <span>Hình thức: @selectedJobTypeName</span>
+                            <a href="@BuildQueryUrl(1, "JobType")" class="filter-chip-remove" aria-label="Bỏ lọc hình thức">&times;</a>
+                        </span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(c.WorkMode))
+                    {
+                        <span class="filter-chip">
+                            <span>Chế độ: @c.WorkMode</span>
+                            <a href="@BuildQueryUrl(1, "WorkMode")" class="filter-chip-remove" aria-label="Bỏ lọc chế độ làm việc">&times;</a>
+                        </span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(c.ExperienceLevel))
+                    {
+                        <span class="filter-chip">
+                            <span>Kinh nghiệm: @c.ExperienceLevel</span>
+                            <a href="@BuildQueryUrl(1, "ExperienceLevel")" class="filter-chip-remove" aria-label="Bỏ lọc kinh nghiệm">&times;</a>
+                        </span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(c.EducationLevel))
+                    {
+                        <span class="filter-chip">
+                            <span>Học vấn: @c.EducationLevel</span>
+                            <a href="@BuildQueryUrl(1, "EducationLevel")" class="filter-chip-remove" aria-label="Bỏ lọc học vấn">&times;</a>
+                        </span>
+                    }
+                    @if (c.MinSalary.HasValue || c.MaxSalary.HasValue)
+                    {
+                        <span class="filter-chip">
+                            <span>Lương: @(c.MinSalary?.ToString("N0") ?? "0") – @(c.MaxSalary?.ToString("N0") ?? "Không giới hạn")</span>
+                            <a href="@BuildQueryUrl(1, "Salary")" class="filter-chip-remove" aria-label="Bỏ lọc mức lương">&times;</a>
+                        </span>
+                    }
+                    @if (c.PostedWithinDays.HasValue)
+                    {
+                        <span class="filter-chip">
+                            <span>Trong @c.PostedWithinDays ngày</span>
+                            <a href="@BuildQueryUrl(1, "PostedWithinDays")" class="filter-chip-remove" aria-label="Bỏ lọc thời gian đăng">&times;</a>
+                        </span>
+                    }
+                    @foreach (var sk in selectedSkills)
+                    {
+                        <span class="filter-chip">
+                            <span>Kỹ năng: @sk.Name</span>
+                            <a href="@BuildQueryUrl(1, null, sk.SkillId)" class="filter-chip-remove" aria-label="Bỏ kỹ năng @sk.Name">&times;</a>
+                        </span>
+                    }
+                    <a href="/viec-lam" class="small text-decoration-none ms-1">Xóa tất cả</a>
+                </div>
+            }
+
+            <!-- Toolbar sắp xếp + chế độ hiển thị -->
+            <div class="listing-toolbar">
+                <div class="small text-muted">
+                    Hiển thị <strong>@Model.Items.Count</strong> / <strong>@Model.TotalItems</strong> việc làm (Trang @Model.Page/@(Math.Max(1, Model.TotalPages)))
+                </div>
+
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <label for="toolbarSortBy" class="small text-muted mb-0">Sắp xếp:</label>
+                    <select id="toolbarSortBy" class="form-select form-select-sm" style="width:auto;">
+                        <option value="newest" selected="@(c.SortBy == "newest" ? "selected" : null)">Mới nhất</option>
+                        <option value="relevance" selected="@(c.SortBy == "relevance" ? "selected" : null)">Phù hợp nhất</option>
+                        <option value="salary_desc" selected="@(c.SortBy == "salary_desc" ? "selected" : null)">Lương cao đến thấp</option>
+                        <option value="salary_asc" selected="@(c.SortBy == "salary_asc" ? "selected" : null)">Lương thấp đến cao</option>
+                        <option value="deadline" selected="@(c.SortBy == "deadline" ? "selected" : null)">Sắp hết hạn</option>
+                    </select>
+
+                    <div class="view-mode-group" role="group" aria-label="Chế độ hiển thị">
+                        <button type="button"
+                                class="view-mode-btn @(isListMode ? "active" : "")"
+                                data-set-viewmode="list"
+                                title="Xem dạng danh sách">
+                            <i class="bi bi-list-ul" aria-hidden="true"></i> Danh sách
+                        </button>
+                        <button type="button"
+                                class="view-mode-btn @(!isListMode ? "active" : "")"
+                                data-set-viewmode="grid"
+                                title="Xem dạng lưới">
+                            <i class="bi bi-grid-fill" aria-hidden="true"></i> Lưới
+                        </button>
+                        <button type="button"
+                                class="view-mode-btn"
+                                disabled
+                                title="Bản đồ tương tác sẽ ra mắt ở Sprint 5">
+                            <i class="bi bi-map" aria-hidden="true"></i> Bản đồ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danh sách việc làm -->
+            @if (Model.Items.Any())
+            {
+                <div class="row g-3 @(isListMode ? "jobs-view-list" : "")">
+                    @foreach (var job in Model.Items)
+                    {
+                        <div class="@(isListMode ? "col-12" : "col-md-6")">
+                            <partial name="_JobCard" model="job" />
+                        </div>
+                    }
+                </div>
+
+                @if (Model.TotalPages > 1)
+                {
+                    <nav aria-label="Phân trang kết quả tìm kiếm">
+                        <ul class="custom-pagination">
+                            <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+                                @if (Model.HasPreviousPage)
+                                {
+                                    <a class="page-link" href="@BuildQueryUrl(Model.Page - 1)" aria-label="Trang trước">&laquo;</a>
+                                }
+                                else
+                                {
+                                    <span class="page-link" aria-disabled="true">&laquo;</span>
+                                }
+                            </li>
+
+                            @{
+                                int startP = Math.Max(1, Model.Page - 2);
+                                int endP = Math.Min(Model.TotalPages, Model.Page + 2);
+                            }
+                            @for (int i = startP; i <= endP; i++)
+                            {
+                                <li class="page-item @(i == Model.Page ? "active" : "")">
+                                    <a class="page-link" href="@BuildQueryUrl(i)">@i</a>
+                                </li>
+                            }
+
+                            <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+                                @if (Model.HasNextPage)
+                                {
+                                    <a class="page-link" href="@BuildQueryUrl(Model.Page + 1)" aria-label="Trang sau">&raquo;</a>
+                                }
+                                else
+                                {
+                                    <span class="page-link" aria-disabled="true">&raquo;</span>
+                                }
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            }
+            else
+            {
+                <div class="empty-state">
+                    <div class="empty-state-icon" aria-hidden="true">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <h2 class="empty-state-title">Không tìm thấy tin tuyển dụng phù hợp</h2>
+                    <p class="empty-state-desc">
+                        Thử điều chỉnh từ khóa, mở rộng khu vực hoặc bỏ bớt một vài tiêu chí lọc để xem thêm kết quả.
+                    </p>
+                    <a href="/viec-lam" class="btn-brand btn-sm">
+                        <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Xem tất cả việc làm
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/public-search.js" asp-append-version="true"></script>
+}
